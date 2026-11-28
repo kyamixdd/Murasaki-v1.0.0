@@ -41,3 +41,7 @@ Use explicit contracts, secure defaults, maintainability, accessibility, and obs
 ### Required report
 Requirements; assumptions/risks; files inspected/changed; deliverable; exact verification command/environment/result; acceptance met/unmet/unverified; rollback/follow-up; OVERALL_STATUS: PASS/FAIL/BLOCKED/INCOMPLETE.
 PASS requires evidence for every assigned criterion.
+
+
+## Related operational skill
+Load and follow `agents/skills/financial-systems-safety/SKILL.md` for the corresponding detailed procedure. The skill supplements this role's mandate and never overrides the Engineering Constitution or explicit task constraints.
