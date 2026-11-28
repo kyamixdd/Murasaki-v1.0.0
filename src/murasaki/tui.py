@@ -27,18 +27,18 @@ class MurasakiApp(App[None]):
 
     CSS = """
     Screen {
-        background: #0b0c0e;
+        background: #111111;
         color: #e8e6e2;
     }
 
     Header {
-        background: #0b0c0e;
-        color: #b7b4bd;
+        background: #111111;
+        color: #b5b5b5;
     }
 
     Footer {
-        background: #0b0c0e;
-        color: #8d8a92;
+        background: #111111;
+        color: #858585;
     }
 
     #frame {
@@ -48,31 +48,31 @@ class MurasakiApp(App[None]):
 
     #topline {
         height: 3;
-        border-bottom: solid #292a2f;
+        border-bottom: solid #303030;
         align: left middle;
     }
 
     #brand {
         width: 1fr;
-        color: #f0eee9;
+        color: #f0f0f0;
         text-style: bold;
     }
 
     #workspace-label {
         width: 1fr;
-        color: #89878f;
+        color: #888888;
         content-align: right middle;
     }
 
     #provider-status {
         width: auto;
-        color: #c3b4df;
+        color: #bdbdbd;
         content-align: right middle;
     }
 
     #navigation {
         height: 3;
-        border-bottom: solid #292a2f;
+        border-bottom: solid #303030;
         align: left middle;
     }
 
@@ -80,15 +80,15 @@ class MurasakiApp(App[None]):
         min-width: 13;
         height: 3;
         margin-right: 1;
-        background: #0b0c0e;
-        color: #99969e;
+        background: #111111;
+        color: #a0a0a0;
         border: none;
     }
 
     #navigation Button.selected {
-        color: #e4d7ff;
+        color: #f0f0f0;
         text-style: bold;
-        border-bottom: tall #aa8be0;
+        border-bottom: tall #bdbdbd;
     }
 
     #content-grid {
@@ -99,12 +99,12 @@ class MurasakiApp(App[None]):
     #main-panel, #side-panel {
         min-width: 0;
         height: 1fr;
-        border: round #292a2f;
-        background: #0e0f12;
+        border: none;
+        background: #111111;
     }
 
     #main-panel {
-        width: 2fr;
+        width: 3fr;
         padding: 2 3;
     }
 
@@ -115,7 +115,7 @@ class MurasakiApp(App[None]):
     }
 
     .kicker, .section-kicker {
-        color: #a993ca;
+        color: #a6a6a6;
         text-style: bold;
     }
 
@@ -128,13 +128,13 @@ class MurasakiApp(App[None]):
 
     #hero-copy {
         height: 3;
-        color: #a09da5;
+        color: #a0a0a0;
     }
 
     #task-label {
         height: 1;
         margin-top: 1;
-        color: #c8c4cc;
+        color: #c8c8c8;
     }
 
     #composer {
@@ -145,60 +145,60 @@ class MurasakiApp(App[None]):
     #task-input {
         width: 1fr;
         height: 3;
-        border: tall #34353b;
+        border: tall #3a3a3a;
         background: #141519;
-        color: #f0eee9;
+        color: #f0f0f0;
     }
 
     #task-input:focus {
-        border: tall #a993ca;
+        border: tall #a6a6a6;
     }
 
     #run-task {
         width: 18;
         height: 3;
         margin-left: 1;
-        background: #d7c6f4;
-        color: #17141e;
+        background: #dedede;
+        color: #111111;
         text-style: bold;
     }
 
     #run-task:disabled {
         background: #29272e;
-        color: #77747c;
+        color: #777777;
     }
 
     #run-status {
         height: 2;
         margin-top: 1;
-        color: #a6a2aa;
+        color: #a6a6a6;
     }
 
     #run-output {
         height: 1fr;
-        border-top: solid #292a2f;
+        border-top: solid #303030;
         margin-top: 1;
         padding-top: 1;
-        color: #d2cfd5;
-        background: #0e0f12;
+        color: #d2d2d2;
+        background: #141414;
     }
 
     #side-title {
         height: 2;
-        color: #e6e2e8;
+        color: #e6e6e6;
         text-style: bold;
     }
 
     #side-copy {
         height: 1fr;
-        color: #a5a1aa;
+        color: #a5a5a5;
     }
 
     #side-foot {
         height: 3;
-        border-top: solid #292a2f;
+        border-top: solid #303030;
         padding-top: 1;
-        color: #807d85;
+        color: #808080;
     }
 
     """
