@@ -1,8 +1,10 @@
 # Long-Run Operations and Recovery
 
+> Project version: 1.0.0 · Updated: 2026-11-28
+
 ## Durable storage
 - `.murasaki/memory.jsonl`: append-only explicit notes and decisions.
-- `.murasaki/sessions/<session-id>.json`: atomic checkpoint for plan, completed/pending work, failures, and status.
+- `.murasaki/sessions/<session-id>.json`: atomic checkpoint for plan, completed/pending work, failures, task progress, redacted tool evidence, recovery attempts, and status.
 - `.murasaki/` is local project state; review before sharing it. Add it to `.gitignore` by default unless the team intentionally versions sanitized project memory.
 
 ## Recommended session protocol
@@ -13,6 +15,9 @@
 5. Checkpoint after each batch, not only at the end.
 6. Stop safely when context budget is low: write handoff with next action and evidence.
 7. On restart, inspect current files/diff before trusting stored state.
+8. A running task with saved progress is reassigned to `recovery_specialist`; it must inspect partial edits and continue from the handoff, not blindly repeat the task.
+9. For implementation work, keep analysis, planning, and progress updates inside the delivery flow. Complete the code change and checks before the final review; integrate in-scope review findings and re-verify instead of ending at an interim opinion.
+10. A blocker should hold only dependent tasks by default. Continue unrelated ready work, while preserving the blocked task's checkpoint and exact next action. Set `workflow.stop_on_blocker = true` only when a project requires fail-fast behavior.
 
 ## Memory quality rules
 - Store concise, atomic notes, one fact or decision per note.
@@ -25,6 +30,8 @@
 - Use bounded task batches and bounded tool rounds.
 - Set explicit task timeouts and retry budgets.
 - Never retry an identical failure indefinitely.
+- Recovery is limited to one handoff per task. An interrupted recovery resumes that same attempt; if it reports failure or the attempt is exhausted, preserve the blocker and resume only after human review or a new approved plan.
 - Preserve logs and artifacts for failures.
 - Stop before destructive operations, external publishing, billing, or production deployment unless explicitly approved.
 - Final release requires independent evidence for every mandatory acceptance criterion.
+- IDE-native sessions are still controlled by the host's context, limits, and tool availability. Routing instructions do not create an always-running process or guarantee unattended completion.

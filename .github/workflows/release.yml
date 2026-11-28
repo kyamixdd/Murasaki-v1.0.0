@@ -1,0 +1,45 @@
+name: Publish Murasaki IDE Bundle
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install test dependencies
+        run: python -m pip install -e ".[dev]"
+      - name: Verify project
+        run: |
+          python -m pytest -q
+          ruff check .
+      - name: Build downloadable workspace bundle
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: python scripts/package_ide_bundle.py --output-dir dist --release-tag "$TAG_NAME"
+      - name: Create or update GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          for asset in dist/murasaki-ide-workspace-*.zip; do
+            test -f "$asset"
+            if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+              gh release upload "$TAG_NAME" "$asset" --clobber
+            else
+              gh release create "$TAG_NAME" "$asset" \
+                --title "Murasaki $TAG_NAME" \
+                --generate-notes
+            fi
+          done

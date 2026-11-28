@@ -1,6 +1,8 @@
 # Agent Directory
 
-Boss Agent: `agents/BOSS.md`. Thirty registered specialists:
+> Project version: 1.0.0 · Updated: 2026-11-28
+
+Boss Agent: `agents/BOSS.md`. There are **33 registered specialist roles** plus the Boss:
 
 - `product_analyst` — Product Analyst
 - `solution_architect` — Solution Architect
@@ -32,3 +34,6 @@ Boss Agent: `agents/BOSS.md`. Thirty registered specialists:
 - `research_agent` — Technical Researcher
 - `privacy_engineer` — Privacy Engineer
 - `build_release_verifier` — Build & Release Verifier
+- `ai_engineering_specialist` — AI Engineering Specialist
+- `project_structure_maintainer` — Project Structure Maintainer
+- `recovery_specialist` — Recovery Specialist (runtime handoff for interrupted or failed tasks)

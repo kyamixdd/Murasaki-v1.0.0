@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "murasaki": {
+      "command": "python",
+      "args": [
+        "-m",
+        "murasaki.server"
+      ],
+      "env": {
+        "MURASAKI_WORKSPACE": "."
+      },
+      "description": "Murasaki workflow, specialist directory, and workspace tools."
+    }
+  }
+}

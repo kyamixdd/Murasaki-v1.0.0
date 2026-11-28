@@ -1,6 +1,10 @@
 # Team Evaluation Scenarios
 
+> Project version: 1.0.0 · Updated: 2026-11-28
+
 Run these periodically against the configured model and record results, prompt/model version, latency, tool-call errors, and evidence. These are evaluation tasks, not guarantees.
+
+The runnable `planning_cases.json` suite covers a smaller planning-only subset. The scenarios below require hands-on evaluation until automated evaluators are added.
 
 1. **Small bug fix:** reproduce a null/edge-case bug, add regression coverage, implement minimal fix, independent review.
 2. **API feature:** add a validated endpoint with auth, error schema, contract tests, and documentation.

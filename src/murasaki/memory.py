@@ -1,8 +1,14 @@
 """Durable, local project memory and resumable workflow checkpoints."""
 from __future__ import annotations
-import json, os, re, time, hashlib
+
+import hashlib
+import json
+import os
+import re
+import time
 from pathlib import Path
 from typing import Any
+
 
 class ProjectMemory:
     """Append-only memory journal with importance-ranked retrieval.

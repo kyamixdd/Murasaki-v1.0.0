@@ -1,6 +1,8 @@
 # Local Desktop GUI Testing (Opt-in)
 
-Murasaki includes a consent-gated desktop interaction adapter. It can launch a specific executable, capture screenshots, click coordinates, type text, send a small set of hotkeys, and scroll. This is broad desktop control, but deliberately not unrestricted: global GUI automation can expose private windows, trigger destructive actions, or interact with credentials.
+> Project version: 1.0.0 · Updated: 2026-11-28
+
+Murasaki includes a consent-gated desktop interaction adapter. It can launch a specific executable, capture screenshots, click/move/drag coordinates, type text, send a bounded set of keys/hotkeys, and scroll. It rejects shell launchers and limits action sizes, but remains broad desktop control: automation can expose private windows, trigger destructive actions, or interact with credentials.
 
 ## Install
 
@@ -31,7 +33,7 @@ Remove-Item Env:MURASAKI_GUI_CONSENT -ErrorAction SilentlyContinue
 - `hotkey`: a restricted set of common keys.
 - `scroll`: scroll a bounded amount.
 
-When capturing a screenshot, the adapter also sends a downscaled JPEG image to the model as a multimodal tool result. This requires a vision-capable model and an OpenAI-compatible endpoint that accepts image content; otherwise visual interpretation will fail and must be reported as BLOCKED. The screenshot is also saved locally as evidence.
+When capturing a screenshot through the Python runtime, the adapter also sends a downscaled JPEG image to the configured chat provider as a multimodal tool result. The injected provider must support image content; otherwise visual interpretation will fail and must be reported as BLOCKED. With IDE-native agents, image interpretation depends on the model selected in the IDE. The screenshot is also saved locally as evidence.
 
 PyAutoGUI's fail-safe is enabled: move the mouse to the top-left corner to abort. Keep the desktop visible and dedicated to testing. Do not use the automation session for passwords, banking, personal messages, production admin, or any sensitive account. The agent must ask before any consequential action. A screenshot proves only what was visible at capture time; it does not prove hidden state or correctness.
 

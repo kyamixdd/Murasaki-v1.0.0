@@ -1,8 +1,15 @@
 """Opt-in Windows desktop GUI automation with explicit local consent."""
 from __future__ import annotations
-import os, subprocess, time, base64, io
+
+import base64
+import io
+import os
+import subprocess
+import time
 from pathlib import Path
-from .workspace import Workspace, WorkspaceError
+
+from .workspace import Workspace
+
 
 class GUIError(RuntimeError): pass
 
@@ -18,7 +25,7 @@ class DesktopGUI:
         try:
             import pyautogui  # noqa: F401
         except ImportError as exc:
-            raise GUIError("Optional dependency missing. Install with: pip install 'agentforge-coding-team[desktop]'") from exc
+            raise GUIError("Optional dependency missing. Install with: pip install 'murasaki-coding-team[desktop]'") from exc
 
     def launch(self, executable: str, args: list[str] | None = None, wait_seconds: float = 2):
         self._require()

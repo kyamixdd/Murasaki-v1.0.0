@@ -1,134 +1,191 @@
-# Murasaki v1.0.0
+# Murasaki: Provider-Neutral Multi-Agent AI Coding Assistant
 
-I built Murasaki to give my software projects a coordinated engineering workflow instead of relying on one coding agent to plan, edit, test, and approve its own work.
+**Murasaki is an open-source, provider-neutral AI coding workflow for long-running software development.** It brings an engineering lead and 33 specialist agents to Claude Code, Qoder, VS Code, Codex, OpenCode, and Antigravity, while keeping each IDE's model and credentials under your control.
 
-Murasaki is a local-first developer tool with one Boss Agent, 30 Japanese-named specialists, persistent project notes, resumable workflow checkpoints, MCP tools, and optional desktop/browser test adapters. I use it as an engineering team that works against a project workspace and reports evidence for the changes it makes.
+Use Murasaki to understand an existing codebase, plan and implement changes, run checks, recover from interrupted work, and continue toward a verified result—not just receive a review or a plan.
 
-## What I want this release to do
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-6f42c1)
+![MIT License](https://img.shields.io/badge/license-MIT-2ea44f)
 
-- Turn my request into requirements, acceptance criteria, and a dependency-aware task plan.
-- Assign each task to a specialist with a role-specific playbook.
-- Keep important project decisions, constraints, discoveries, and session checkpoints on disk.
-- Make small, reviewable changes and avoid unrelated rewrites.
-- Run tests and independent review before reporting a task as complete.
-- Keep release readiness `NOT_VERIFIED` until the required evidence exists.
-- Let me resume a named workflow after interruption.
-- Support local models through an OpenAI-compatible endpoint, including Ollama.
-- Provide optional GUI and browser automation for controlled testing.
+> **Murasaki 1.0.0** packages a multi-agent engineering team, long-run workflow guidance, native IDE agent profiles, and an optional Python CLI/MCP runtime. Native IDE profiles use the provider already configured in your IDE; the separate Python runtime can use a provider adapter you choose.
 
-I do not treat a model's confidence or a task summary as proof. I check the diff, commands, test results, and acceptance evidence.
+## Why Murasaki?
 
-## Team
+Most coding agents are optimized for a single request. Murasaki is designed to help an IDE agent manage a larger engineering task from discovery through implementation and verification:
 
-The Boss Agent is **紫 (Murasaki)**. The 30 specialist agents each have a Japanese name and a defined engineering discipline. Their role files are in `agents/`; the shared rules are in `agents/ENGINEERING_CONSTITUTION.md`.
+- **A lead agent with specialist support:** Murasaki Boss coordinates 33 focused roles across architecture, backend, frontend, AI/ML, data, testing, security, operations, documentation, and more.
+- **Long-running task discipline:** break work into bounded tasks, track dependencies and blockers, preserve useful progress, and continue after interruptions where the host or runtime supports it.
+- **Implementation-first guidance:** inspect the repository, make scoped changes, run relevant checks, and report verified outcomes and remaining limitations.
+- **Provider-neutral IDE profiles:** use your IDE's selected model, provider, and credentials instead of embedding a model endpoint or API key in Murasaki's agent profiles.
+- **Optional MCP and Python workflow runtime:** expose Murasaki tools through MCP or run the team workflow independently with an explicitly configured provider adapter.
+- **Security-conscious defaults:** command execution and desktop GUI automation are opt-in. See [SECURITY.md](SECURITY.md) for the actual boundaries and configuration.
 
-The team includes product analysis, architecture, technical leadership, frontend, backend, APIs, databases, data engineering, ML, desktop, mobile, UX, accessibility, unit/integration/E2E testing, QA, debugging, code review, security, privacy, reliability, performance, DevOps, release verification, release management, documentation, refactoring, and research.
+Murasaki is an agent framework and set of workflow instructions—not a background service that silently watches every IDE. Automatic routing and subagent behavior depend on each host. Check the [IDE compatibility guide](docs/IDE_COMPATIBILITY.md) before relying on host-specific behavior.
 
-## IDE and editor compatibility
+## Supported IDEs and status
 
-I provide Murasaki through **MCP and a command-line interface**, not as one universal native extension. That is the most portable integration surface I can maintain across different editor ecosystems.
+Murasaki includes native agent profiles and setup guidance for these environments:
 
-Murasaki can be connected to IDEs or coding environments that support a compatible MCP client or can launch a local process. I include configuration examples for MCP-based clients and selected environments in `integrations/`.
+| IDE or coding environment | Integration | Runtime status |
+| --- | --- | --- |
+| Claude Code | Native agent profiles and project workflow instructions | Not runtime-tested in the current verification snapshot |
+| Qoder | Native agent profiles and an optional Qoder plugin wrapper | Not runtime-tested in the current verification snapshot |
+| VS Code | Native custom-agent profiles and workspace instructions | Installed VS Code was available, but its agent picker and routing were not runtime-tested |
+| OpenAI Codex | Native agent profiles and project instructions | Not runtime-tested in the current verification snapshot |
+| OpenCode | Native agent profiles and a generated default-agent configuration | OpenCode CLI 2.4.2 loaded the default configuration and discovered all 34 profiles |
+| Google Antigravity | Native agent profiles and setup guidance | Not runtime-tested in the current verification snapshot |
 
-I cannot honestly promise a native plugin for literally every IDE. Some editors do not expose an extension API, do not support MCP, or require a separately packaged extension. If an IDE needs a native extension, it will need its own adapter. The core server and CLI are intended to remain reusable by those adapters.
+Profile availability does not guarantee that every host routes tasks or launches subagents in the same way. Some hosts require you to select `murasaki-boss` explicitly. OpenCode's default applies to new sessions; existing sessions keep their selected agent. See [IDE compatibility](docs/IDE_COMPATIBILITY.md) and the [user manual](docs/USER_MANUAL.md) for host-specific instructions and caveats.
 
-## Install
+## Quick start: native IDE agents
 
-I use Python 3.11 or newer.
+Native profiles are the recommended way to use the model and provider already configured in your IDE.
+
+1. Use Python 3.11 or newer.
+2. From the repository root, generate or refresh the IDE profiles:
+
+   ```powershell
+   python scripts\sync_ide_profiles.py
+   ```
+
+3. Open the project in a supported IDE and select **murasaki-boss** when the host requires explicit agent selection. Otherwise, follow the host-specific routing behavior documented in the [user manual](docs/USER_MANUAL.md).
+4. Give the agent a concrete engineering task, including the desired outcome and any constraints. Murasaki's workflow guidance directs the agent to inspect the repository, implement the change, and verify it.
+
+The generator creates profiles from the maintained sources in `agents/` and shared workflow guidance. It avoids overwriting unmanaged routing or configuration files when it detects a conflict. Review generated files and your IDE's own instructions before using them in an existing project.
+
+## Downloadable IDE workspace bundle
+
+A release workflow is included to build a single **Murasaki IDE workspace bundle** for Claude Code, Qoder, VS Code, Codex, OpenCode, and Antigravity. When this repository is hosted on GitHub and a matching version tag (for example, `v1.0.0`) is pushed, GitHub Actions verifies the project and attaches `murasaki-ide-workspace-<version>.zip` to that GitHub Release. Until the repository and release are published, there is no public download asset.
+
+The ZIP contains the generated native agent profiles, workflow skills, shared instructions, an installer, and installation notes. Download the asset from the repository's **Releases** page, extract it, then run the included installer from your IDE project's root:
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
+Set-Location C:\path\to\your-project
+python C:\path\to\Murasaki-IDE-Workspace\install.py
 ```
 
-The main command is:
+Use `--target-root C:\path\to\your-project` if you run the installer from another directory. The installer preserves user-owned files and reports conflicts instead of replacing existing instructions or profiles. Python 3.11+ is required only to run the installer; the native agents use the model already configured in your IDE. Select `murasaki-boss` when your IDE requires explicit agent selection. See [bundle installation notes](docs/USER_MANUAL.md#install-the-github-workspace-bundle).
+
+This is a workspace-profile bundle, not a single universal IDE extension. The optional [Qoder CLI plugin](integrations/qoder/murasaki-plugin/README.md) remains a separate integration and has its own Python/MCP setup requirements.
+
+## Optional Python CLI and MCP runtime
+
+The Python runtime is separate from the native IDE profiles. It does **not** inherit the model selected in your IDE and does not bundle a hard-coded AI provider. To run model-backed team workflows, install and configure a `ChatProvider` adapter of your choice.
+
+Install the project from a local checkout:
 
 ```powershell
+python -m pip install -e .
 murasaki agents
-murasaki run "Inspect the project, implement the requested change, test it, and report evidence"
+```
+
+The CLI can also start the MCP server:
+
+```powershell
 murasaki mcp
 ```
 
-The old `agentforge-team` command remains as a compatibility alias for existing local setups.
+The MCP server exposes tools to list agents, inspect a workspace, and run the coding team. Listing and inspection do not require a model provider; `run_coding_team` does. Configure the provider adapter with `MURASAKI_PROVIDER_FACTORY`, and use `MURASAKI_HOME` and `MURASAKI_WORKSPACE` to select the project and workspace as needed. Do not put credentials in source control. The [user manual](docs/USER_MANUAL.md) and [example MCP configuration](integrations/mcp.json) cover configuration and host setup in detail.
 
-## Local model
+Useful commands:
 
-I can point Murasaki at Ollama or another OpenAI-compatible endpoint in `config/team.toml`.
+| Command | Purpose |
+| --- | --- |
+| `murasaki agents` | List the available agents |
+| `murasaki run "<task>"` | Run a team workflow; requires a configured provider adapter |
+| `murasaki mcp` | Start the MCP server |
 
-```toml
-[provider]
-base_url = "http://localhost:11434/v1"
-model = "your-model-name"
-api_key_env = "OPENAI_API_KEY"
-```
+The exact command options are available with `murasaki --help` and `murasaki run --help`. Python workflow settings, including task limits and parallelism, are documented in [long-run operations](docs/LONG_RUN_OPERATIONS.md).
 
-I can override the model for a session:
+## How the team works
+
+**Murasaki Boss** is the engineering lead. It scopes a task, identifies constraints and acceptance criteria, coordinates relevant specialists, and keeps ownership of the end-to-end outcome. The 33 specialist roles provide focused support; they are not 33 always-running processes.
+
+The optional Python workflow runtime can schedule dependent tasks, run independent work in parallel, preserve workflow state, and make a bounded recovery handoff when an agent fails or stops. Native IDE sessions rely on the host's available tools, subagent support, and durable-session features; those capabilities vary by IDE and are not universally guaranteed.
+
+For code changes, the intended delivery loop is:
+
+1. Inspect project instructions, current changes, and relevant code.
+2. Establish scope and measurable acceptance criteria.
+3. Implement the requested change while preserving unrelated work.
+4. Run relevant tests, builds, or checks and fix issues caused by the change.
+5. Review the final diff and distinguish verified results from assumptions or blocked checks.
+
+See [workflow](docs/WORKFLOW.md), [team architecture](docs/TEAM_ARCHITECTURE.md), and [long-run operations](docs/LONG_RUN_OPERATIONS.md) for details.
+
+## Security and control boundaries
+
+Murasaki is designed to work on local project files, but it is not a security sandbox. Review agent changes and follow your IDE's permission controls.
+
+- Native agent profiles use the model and credentials configured by the host; Murasaki does not embed provider credentials in them.
+- The standalone Python runtime requires an explicitly configured provider adapter for model-backed workflows.
+- Shell command execution and desktop GUI automation require explicit opt-in settings in the Python runtime.
+- Workspace write permissions, command execution, GUI automation, and network behavior have distinct boundaries. Read [SECURITY.md](SECURITY.md) before enabling capabilities.
+- Never commit API keys, tokens, local credential files, or private provider configuration.
+
+## Verification and known limits
+
+The latest local verification for this distribution change reported **60 tests passing** and Ruff passing. The downloadable workspace ZIP was built and its installer/conflict handling were tested locally. GitHub publication has not been verified; the current checkout has no Git remote configured. The benchmark harness self-test does not call a model and is **not** an accuracy benchmark. Murasaki does not currently claim a measured coding-accuracy percentage.
+
+The recorded integration check confirmed OpenCode CLI 2.4.2 loaded the generated default-agent configuration and discovered all 34 Murasaki profiles. Other IDE integrations were not runtime-tested in that verification snapshot. Treat native profile generation and IDE runtime compatibility as separate checks.
+
+Browser automation is not registered as a Murasaki agent tool. Installing the optional Playwright extra does not by itself give agents browser access. See the [accuracy benchmark notes](evals/ACCURACY_BENCHMARK.md) for the benchmark's current scope and limitations.
+
+## Developer notes
+
+### Set up a development environment
 
 ```powershell
-$env:MURASAKI_MODEL = "your-model-name"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
 ```
 
-Use a model with dependable tool calling and enough context for the task. Smaller local models may produce incomplete plans or malformed tool arguments. Murasaki validates plans and should stop rather than silently accept invalid work.
-
-## Persistent project memory
-
-Murasaki stores explicit project notes and workflow checkpoints under `.murasaki/` in the configured project workspace:
-
-- `memory.jsonl` — decisions, constraints, verified findings, bugs, and handoffs.
-- `sessions/` — workflow plans and progress for resuming work.
-
-Memory is a working project journal, not unlimited perfect recall. I expect agents to verify old notes against the current repository before relying on them. Review and clean stale notes when architecture or project requirements change.
-
-See `docs/LONG_RUN_OPERATIONS.md` for session recovery and memory practices.
-
-## Testing
-
-I install the browser adapter when I need browser-based checks:
+Run the focused project checks:
 
 ```powershell
-python -m pip install -e ".[browser]"
-playwright install chromium
-```
-
-For desktop GUI automation:
-
-```powershell
-python -m pip install -e ".[desktop]"
-```
-
-I read `docs/DESKTOP_TESTING.md` before enabling it. GUI automation is off by default and requires explicit local opt-in. It is not unrestricted control of the operating system and should run in a dedicated test account, VM, or disposable environment.
-
-## Quality and release checks
-
-```powershell
-python -m compileall -q src tests
 python -m pytest -q
+ruff check .
+python evals\run_planning_benchmark.py --self-test
 ```
 
-I use `docs/VERIFICATION_PROTOCOL.md` to decide whether a change is verified. A passing test suite does not prove every behavior is correct; I also check requirements, changed files, compatibility, and independent review.
+The benchmark self-test checks the harness without making model calls. It should not be reported as a model-quality result.
 
-## Security boundaries
+### Make and verify changes
 
-- Workspace-confined file access.
-- Secret-file writes are blocked.
-- Commands use an allowlist and run without a shell.
-- Destructive Git and release actions are restricted.
-- Commit, push, merge, deployment, publishing, and production actions require my approval.
-- GUI automation requires explicit opt-in.
+- Treat `agents/` and the engineering constitution as the source for agent roles and shared workflow expectations. Generated IDE profiles should be refreshed with the relevant scripts rather than edited as the only copy.
+- Check generated files, routing instructions, and IDE-specific configurations for conflicts before replacing anything in a user's workspace.
+- Update the relevant manuals and [documentation index](docs/INDEX.md) when behavior, configuration, or supported-host status changes.
+- Keep provider credentials out of tracked files and examples. Use environment-based local configuration and explain required opt-ins.
+- Add or update tests for behavior changes, then report commands and their actual results. Do not present the planning harness self-test as an accuracy score.
+- Keep compatibility claims evidence-based: successful profile generation does not prove that an IDE loaded or executed those profiles.
 
-These safeguards reduce risk but are not a complete OS sandbox. For sensitive work, I use a non-admin account and a disposable VM or Windows Sandbox.
+### Repository map
 
-## Repository layout
+| Path | Contents |
+| --- | --- |
+| `agents/` | Maintained agent roles, Boss guidance, and engineering constitution |
+| `agents/skills/` | Shared workflow and specialist skill sources |
+| `scripts/` | IDE profile generation and project maintenance scripts |
+| `integrations/` | MCP and IDE integration examples and configuration |
+| `config/` | Python workflow settings |
+| `docs/` | User, architecture, workflow, security, and compatibility documentation |
+| `evals/` | Planning benchmark harness, scenarios, and evaluation notes |
+| `tests/` | Automated test suite |
 
-- `agents/` — Boss instructions, specialist playbooks, and engineering rules.
-- `src/murasaki/` — Python runtime and MCP server. The Python package and CLI use the Murasaki name.
-- `integrations/` — IDE/client configuration examples.
-- `config/` — team and provider configuration.
-- `docs/` — setup, safety, desktop testing, verification, and long-run operation.
-- `evals/` — evaluation scenarios and accuracy benchmark protocol.
-- `tests/` — automated tests.
+## Documentation
 
-## Accuracy
+- [Documentation index](docs/INDEX.md)
+- [Full user manual and IDE setup](docs/USER_MANUAL.md)
+- [IDE compatibility and routing notes](docs/IDE_COMPATIBILITY.md)
+- [Agent directory](docs/AGENT_DIRECTORY.md)
+- [Workflow guide](docs/WORKFLOW.md)
+- [Team architecture](docs/TEAM_ARCHITECTURE.md)
+- [Long-run operations](docs/LONG_RUN_OPERATIONS.md)
+- [Security policy and runtime boundaries](SECURITY.md)
+- [Accuracy benchmark scope](evals/ACCURACY_BENCHMARK.md)
 
-I aim for high reliability, but I do not advertise a guaranteed 99% accuracy rate. I will only publish an accuracy figure after running a defined benchmark with a disclosed sample size, pass criteria, failures, and limitations.
+## License
+
+Murasaki is distributed under the [MIT License](LICENSE).

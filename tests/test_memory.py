@@ -1,5 +1,5 @@
-import json
 from murasaki.memory import ProjectMemory
+
 
 def test_memory_roundtrip_and_retrieval(tmp_path):
     memory=ProjectMemory(tmp_path)

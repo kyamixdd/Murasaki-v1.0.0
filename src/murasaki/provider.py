@@ -1,28 +1,47 @@
-import json, os, urllib.request, urllib.error
-from typing import Any
+"""Provider-neutral contracts for programmatic Murasaki workflows."""
+from __future__ import annotations
 
-class ProviderError(RuntimeError): pass
+import importlib
+from typing import Any, Protocol
 
-class OpenAICompatibleProvider:
-    def __init__(self, base_url: str, model: str, api_key_env: str = "OPENAI_API_KEY", timeout: int = 180):
-        self.base_url = base_url.rstrip("/")
-        self.model = model
-        self.api_key = os.getenv(api_key_env, "")
-        self.timeout = timeout
 
-    def chat(self, messages: list[dict[str, Any]], tools=None, temperature: float = 0.1) -> dict[str, Any]:
-        payload = {"model": self.model, "messages": messages, "temperature": temperature}
-        if tools:
-            payload["tools"] = tools
-            payload["tool_choice"] = "auto"
-        body = json.dumps(payload).encode()
-        headers = {"Content-Type": "application/json"}
-        if self.api_key: headers["Authorization"] = f"Bearer {self.api_key}"
-        req = urllib.request.Request(self.base_url + "/chat/completions", data=body, headers=headers, method="POST")
-        try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as response:
-                data = json.loads(response.read().decode())
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-            raise ProviderError(f"Provider request failed: {exc}") from exc
-        try: return data["choices"][0]["message"]
-        except (KeyError, IndexError, TypeError) as exc: raise ProviderError("Provider returned an unexpected response") from exc
+class ProviderError(RuntimeError):
+    """Raised when a programmatic workflow has no usable chat provider."""
+
+
+class ChatProvider(Protocol):
+    def chat(
+        self,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]] | None = None,
+        temperature: float = 0.1,
+    ) -> dict[str, Any]: ...
+
+
+def load_provider(factory_path: str | None) -> ChatProvider | None:
+    """Load an explicitly configured ``module:factory`` adapter."""
+    if not factory_path:
+        return None
+
+    module_name, separator, factory_name = factory_path.partition(":")
+    if not separator or not module_name or not factory_name:
+        raise ProviderError(
+            "MURASAKI_PROVIDER_FACTORY must use the form 'python.module:create_provider'."
+        )
+
+    try:
+        factory = getattr(importlib.import_module(module_name), factory_name)
+    except (ImportError, AttributeError) as exc:
+        raise ProviderError(
+            f"Could not load provider factory '{factory_path}': {exc}"
+        ) from exc
+
+    if not callable(factory):
+        raise ProviderError(f"Provider factory '{factory_path}' is not callable.")
+
+    provider = factory()
+    if not callable(getattr(provider, "chat", None)):
+        raise ProviderError(
+            f"Provider factory '{factory_path}' must return an object with a callable chat method."
+        )
+    return provider
