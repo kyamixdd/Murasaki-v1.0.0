@@ -4,21 +4,15 @@ from __future__ import annotations
 import asyncio
 import os
 import platform
-import sys
 from pathlib import Path
 
 from textual.app import App, ComposeResult
-from textual.containers import Container, Grid, Horizontal, Vertical
+from textual.containers import Grid, Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Label, RichLog, Static
 
 from .registry import AgentRegistry
 from .server import _resolve_home, build_engine
-
-IVORY = "#f0eddf"
-MUTED = "#a8a69e"
-BG = "#111112"
-PANEL = "#19191a"
 
 
 class TextEntry(ModalScreen[str | None]):
@@ -62,7 +56,7 @@ class AgentList(ModalScreen[None]):
     #agent-scroll { height: 1fr; border: none; }
     #agent-close { width: 18; margin-top: 1; background: #f0eddf; color: #111112; }
     """
-    BINDINGS = [("escape", "dismiss", "Close")]
+    BINDINGS = [("escape", "dismiss_modal", "Close")]
 
     def __init__(self, agents: list[tuple[str, str]]):
         super().__init__()
@@ -71,69 +65,63 @@ class AgentList(ModalScreen[None]):
     def compose(self) -> ComposeResult:
         with Vertical(id="agent-card"):
             yield Label(f"SPECIALIST INDEX  /  {len(self.agents):02d} REGISTERED", id="agent-heading")
-            with Vertical(id="agent-scroll"):
+            with VerticalScroll(id="agent-scroll"):
                 yield Static("\n".join(f"  {name.upper():<34}  {agent_id}" for agent_id, name in self.agents))
             yield Button("CLOSE  /  ESC", id="agent-close")
+
+    def action_dismiss_modal(self) -> None:
+        self.dismiss()
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         self.dismiss()
 
 
 class MurasakiTUI(App[None]):
-    """Compact, keyboard-first TUI modeled on the supplied industrial references."""
+    """Keyboard-first terminal command center based on the supplied visual references."""
 
     TITLE = "MURASAKI / ENGINEERING OFFICE"
     SUB_TITLE = "SPECIALIST OPERATIONS TERMINAL"
     CSS = """
     Screen { background: #111112; color: #f0eddf; }
-    #frame { width: 100%; height: 100%; padding: 1 3; }
-    #masthead { height: 7; }
-    #brand-mark { width: 17; height: 6; color: #f0eddf; content-align: left middle; }
-    #brand-copy { width: 1fr; height: 6; content-align: left middle; }
+    #frame { width: 100%; height: 100%; padding: 1 2; }
+    #masthead { height: 5; }
+    #brand-mark { width: 15; height: 4; color: #f0eddf; content-align: left middle; }
+    #brand-copy { width: 1fr; height: 4; content-align: left middle; }
     #brand-name { color: #f0eddf; text-style: bold; }
-    #brand-sub { color: #a8a69e; }
-    #seal { width: 30; height: 6; content-align: center middle; color: #f0eddf; }
-    #rule { height: 1; color: #5e5d57; }
-    #meta { height: 3; color: #a8a69e; }
-    #menu-title { height: 2; color: #f0eddf; text-style: bold; }
-    #menu { height: 1fr; grid-size: 2 5; grid-columns: 1fr 1fr; grid-rows: 1fr 1fr 1fr 1fr 1fr;
-        column-gap: 2; row-gap: 1; }
-    .nav-item { width: 100%; height: 5; background: #111112; color: #bdbbb3;
+    .brand-sub { color: #a8a69e; }
+    #seal { width: 27; height: 4; content-align: center middle; color: #f0eddf; }
+    .rule { height: 1; color: #5e5d57; }
+    #meta { height: 1; color: #a8a69e; }
+    #menu-title { height: 1; color: #f0eddf; text-style: bold; }
+    #menu { height: 15; grid-size: 2 5; grid-columns: 1fr 1fr;
+        grid-rows: 1fr 1fr 1fr 1fr 1fr; column-gap: 2; row-gap: 0; }
+    .nav-item { width: 100%; height: 3; background: #111112; color: #bdbbb3;
         border: none; content-align: left middle; padding: 0 2; }
     .nav-item:hover { background: #222223; color: #f0eddf; }
     .nav-item:focus { background: #f0eddf; color: #111112; text-style: bold; }
-    #console { height: 9; border: solid #55544f; background: #19191a; color: #d9d6ca; }
+    #console { height: 5; border: solid #55544f; background: #19191a; color: #d9d6ca; }
     #task-input { height: 3; border: tall #f0eddf; background: #111112; color: #f0eddf; }
-    #statusline { height: 3; color: #a8a69e; }
-    #bottom { height: 4; }
+    #statusline { height: 2; color: #a8a69e; }
+    #bottom { height: 2; }
     #bottom-title { color: #f0eddf; text-style: bold; }
     #bottom-copy { color: #a8a69e; }
     #help { height: 1; color: #77766f; }
     """
 
     BINDINGS = [
-        ("q", "quit", "Quit"),
-        ("escape", "quit", "Quit"),
-        ("r", "focus_task", "Run task"),
-        ("a", "agents", "Agents"),
+        ("q", "quit", "Quit"), ("escape", "quit", "Quit"),
+        ("r", "focus_task", "Run task"), ("a", "agents", "Agents"),
     ]
-
     MENU = [
-        ("RUN WORKFLOW", "run"),
-        ("AGENT INDEX", "agents"),
-        ("SEARCH", "search"),
-        ("DISCOVER", "discover"),
-        ("ML SPECIALISTS", "ml"),
-        ("FILTER", "filter"),
-        ("E-COMMERCE", "commerce"),
-        ("MERGE / REVIEW", "merge"),
-        ("PERSONALISATION", "settings"),
-        ("ANALYTICS", "analytics"),
+        ("RUN WORKFLOW", "run"), ("AGENT INDEX", "agents"),
+        ("SEARCH", "search"), ("DISCOVER", "discover"),
+        ("ML SPECIALISTS", "ml"), ("FILTER", "filter"),
+        ("E-COMMERCE", "commerce"), ("MERGE / REVIEW", "merge"),
+        ("PERSONALISATION", "settings"), ("ANALYTICS", "analytics"),
     ]
 
     def __init__(self):
         super().__init__()
-        self._selected_action = "run"
         self._agents = self._load_agents()
 
     @staticmethod
@@ -144,32 +132,33 @@ class MurasakiTUI(App[None]):
     def compose(self) -> ComposeResult:
         with Vertical(id="frame"):
             with Horizontal(id="masthead"):
-                yield Static("▰━━━\n▰━━━━\n▰━━━━━\n▰━━━━\n▰━━━", id="brand-mark")
+                yield Static("▰━━━\n▰━━━━\n▰━━━━━\n▰━━━", id="brand-mark")
                 with Vertical(id="brand-copy"):
                     yield Label("MURASAKI", id="brand-name")
-                    yield Label("SPECIALIST ENGINEERING OFFICE", id="brand-sub")
-                    yield Label("CLI OPERATIONS  /  AUTONOMOUS SYSTEMS", id="brand-sub")
-                yield Static("M U R A S A K I\n   ◎\nENGINEERING / R&D", id="seal")
-            yield Static("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", id="rule")
-            yield Static("UNITED  /  LOCAL WORKSPACE                              SPECIALIST AGENT NETWORK  /  ACTIVE", id="meta")
+                    yield Label("SPECIALIST ENGINEERING OFFICE", classes="brand-sub")
+                    yield Label("CLI OPERATIONS  /  AUTONOMOUS SYSTEMS", classes="brand-sub")
+                yield Static("M U R A S A K I  /  R&D\n      ◎\nENGINEERING OFFICE", id="seal")
+            yield Static("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", classes="rule")
+            yield Static("LOCAL WORKSPACE  /  SPECIALIST AGENT NETWORK  /  ACTIVE", id="meta")
             yield Label("INDEX  /  SELECT A SYSTEM", id="menu-title")
             with Grid(id="menu"):
-                for index, (label, action) in enumerate(self.MENU):
+                for label, action in self.MENU:
                     yield Button(f"▦   {label}", id=f"menu-{action}", classes="nav-item")
-            yield Static("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", id="rule")
+            yield Static("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━", classes="rule")
             yield RichLog(id="console", wrap=True, markup=False)
-            yield Input(placeholder="Describe a task for Murasaki Boss, then press ENTER  ...", id="task-input")
+            yield Input(placeholder="Describe a task for Murasaki Boss, then press ENTER ...", id="task-input")
             with Horizontal(id="bottom"):
                 with Vertical():
                     yield Label("CONTINUOUS  /  ALIVE  /  EVOLVING", id="bottom-title")
                     yield Label("AUTONOMOUS SOFTWARE ENGINEERING TEAM", id="bottom-copy")
-                yield Static("SYSTEM READY  ·  58+ SPECIALISTS\nWORKSPACE CONSENT REQUIRED FOR WRITES", id="statusline")
-            yield Static("↑ ↓ ← → SELECT     ENTER OPEN     R TASK     A AGENTS     Q EXIT", id="help")
+                yield Static("SYSTEM READY  ·  58+ SPECIALISTS\nWRITE CONSENT REQUIRED", id="statusline")
+            yield Static("↑ ↓ ← → SELECT    ENTER OPEN    R TASK    A AGENTS    Q EXIT", id="help")
 
     def on_mount(self) -> None:
-        self.query_one("#console", RichLog).write("MURASAKI CORE  /  TERMINAL READY")
-        self.query_one("#console", RichLog).write(f"Specialist registry loaded: {len(self._agents)} roles")
-        self.query_one("#console", RichLog).write("Select a system or enter a task below.")
+        log = self.query_one("#console", RichLog)
+        log.write("MURASAKI CORE  /  TERMINAL READY")
+        log.write(f"Specialist registry loaded: {len(self._agents)} roles")
+        log.write("Select a system or enter a task below.")
         self.query_one("#menu-run", Button).focus()
 
     def action_focus_task(self) -> None:
@@ -195,12 +184,13 @@ class MurasakiTUI(App[None]):
         elif action in {"agents", "discover"}:
             self.action_agents()
         elif action == "search":
-            self.push_screen(TextEntry("SEARCH SPECIALIST DIRECTORY", "Search agent names or role prompts"), self._search_agents)
+            self.push_screen(TextEntry("SEARCH SPECIALIST DIRECTORY", "Search names or role IDs"), self._search_agents)
         elif action == "filter":
-            self.push_screen(TextEntry("FILTER SPECIALISTS", "Keyword: frontend, security, test..."), self._filter_agents)
+            self.push_screen(TextEntry("FILTER SPECIALISTS", "Keyword: frontend, security, test..."), self._search_agents)
         elif action in {"ml", "commerce", "merge"}:
-            term = {"ml": "AI ML data model", "commerce": "commerce payment product", "merge": "review integration git"}[action]
-            self._show_agents_matching(term, action.upper() + " SPECIALISTS")
+            query = {"ml": "ai ml data model", "commerce": "commerce payment product",
+                     "merge": "review integration git"}[action]
+            self._show_agents_matching(query, action.upper() + " SPECIALISTS")
         elif action == "settings":
             self._show_settings()
         elif action == "analytics":
@@ -210,17 +200,13 @@ class MurasakiTUI(App[None]):
         if query:
             self._show_agents_matching(query, "SEARCH RESULTS")
 
-    def _filter_agents(self, query: str | None) -> None:
-        if query:
-            self._show_agents_matching(query, "FILTERED DIRECTORY")
-
     def _show_agents_matching(self, query: str, heading: str) -> None:
-        terms = [part.lower() for part in query.split()]
+        terms = query.lower().split()
         matches = [(agent_id, name) for agent_id, name in self._agents
                    if any(term in agent_id.lower() or term in name.lower() for term in terms)]
         log = self.query_one("#console", RichLog)
         log.write(f"\n{heading}  /  {len(matches)} MATCHES")
-        for agent_id, name in matches[:28]:
+        for agent_id, name in matches[:24]:
             log.write(f"  {name}  ·  {agent_id}")
         if not matches:
             log.write("No specialist matched that query.")
@@ -230,19 +216,19 @@ class MurasakiTUI(App[None]):
         log.write("\nPERSONALISATION / LOCAL CONFIGURATION")
         log.write(f"Workspace: {Path(os.getenv('MURASAKI_WORKSPACE', '.')).expanduser().resolve()}")
         log.write(f"Provider factory: {os.getenv('MURASAKI_PROVIDER_FACTORY', 'not configured')}")
-        log.write("Write access is controlled by project configuration and explicit local consent.")
+        log.write("Writes require project configuration and explicit local consent.")
 
     def _show_analytics(self) -> None:
         log = self.query_one("#console", RichLog)
         log.write("\nSYSTEM ANALYTICS / DIAGNOSTICS")
-        log.write(f"Python: {platform.python_version()}  /  Platform: {platform.system()}")
-        log.write(f"Specialists: {len(self._agents)}  /  Workspace: {Path.cwd()}")
+        log.write(f"Python {platform.python_version()}  /  {platform.system()}")
+        log.write(f"{len(self._agents)} specialists  /  Workspace: {Path.cwd()}")
         log.write(f"Provider: {'configured' if os.getenv('MURASAKI_PROVIDER_FACTORY') else 'not configured'}")
 
     def _start_task(self, task: str) -> None:
         log = self.query_one("#console", RichLog)
         log.write(f"\nBOSS / TASK RECEIVED  ::  {task}")
-        log.write("Starting workflow. Workspace permissions and quality gates remain active.")
+        log.write("Starting workflow; workspace permissions and quality gates remain active.")
         asyncio.create_task(self._run_task(task))
 
     async def _run_task(self, task: str) -> None:
