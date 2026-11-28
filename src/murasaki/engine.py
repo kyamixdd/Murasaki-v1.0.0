@@ -148,6 +148,27 @@ class AgentEngine:
     raise RuntimeError("Every requirement needs a unique ID, acceptance criteria, and verification method")
    reqids.add(rid)
   if not tasks: raise RuntimeError("Plan must contain at least one actionable task")
+  # Ensure the graph always ends in an explicit verifier even when an older
+  # provider prompt omits it. The verifier is still a separate scheduled task.
+  if not any(t.get("agent")=="build_release_verifier" for t in tasks):
+   if len(tasks)>=self.max_plan_tasks:
+    raise RuntimeError("Plan must reserve one task slot for final verification")
+   final_id="T-FINAL-VERIFY"
+   used_ids={t.get("id") for t in tasks}
+   suffix=1
+   while final_id in used_ids:
+    suffix+=1
+    final_id=f"T-FINAL-VERIFY-{suffix}"
+   tasks.append({
+    "id":final_id,"agent":"build_release_verifier",
+    "title":"Independent final verification gate",
+    "description":"Review completed task outputs, required test results, review findings, acceptance criteria, and recorded evidence. Report PASS only when each required gate is supported by concrete evidence; otherwise report FAIL or BLOCKED.",
+    "requirement_ids":sorted(reqids),
+    "acceptance_criteria":["Every requirement and mandatory quality gate is checked against recorded evidence","Release readiness remains NOT_VERIFIED when evidence is missing or any required gate fails"],
+    "depends_on":[t["id"] for t in tasks],
+    "files":[],"verification":"Inspect workflow evidence and verify each required gate independently",
+   })
+   data["tasks"]=tasks
   mapped=set()
   for t in tasks:
    if t.get("agent") not in self.registry.ids(): raise RuntimeError("Plan used an unregistered agent")
