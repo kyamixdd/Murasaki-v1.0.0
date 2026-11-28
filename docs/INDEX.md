@@ -12,7 +12,7 @@ This index maps the project documentation to the implementation and states what 
 | [User Manual](USER_MANUAL.md) | Install the GitHub workspace bundle or generate profiles and configure all six supported IDEs |
 | [IDE Compatibility](IDE_COMPATIBILITY.md) | Host-by-host profiles, routing limits, and runtime verification scope |
 | [Workflow](WORKFLOW.md) | Task intake, execution, review, recovery, and safety defaults |
-| [Agent Directory](AGENT_DIRECTORY.md) | Boss and 33 specialist role identifiers |
+| [Agent Directory](AGENT_DIRECTORY.md) | Boss and 58 specialist role identifiers |
 
 ## Operations and verification
 
