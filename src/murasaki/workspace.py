@@ -37,7 +37,7 @@ class Workspace:
     def list_files(self, path=".", limit=200):
         base = self._path(path)
         if not base.exists(): return []
-        ignored = {".git", "node_modules", ".venv", "venv", "dist", "build", "__pycache__"}
+        ignored = {".git", ".murasaki", "node_modules", ".venv", "venv", "dist", "build", "__pycache__"}
         out=[]
         for p in base.rglob("*"):
             if any(part in ignored for part in p.parts): continue
