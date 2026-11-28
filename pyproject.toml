@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "murasaki-coding-team"
 version = "1.0.0"
-description = "Murasaki: a coordinated 33-specialist software engineering team with MCP integration and verification gates."
+description = "Murasaki: a coordinated extensible specialist software engineering team with MCP integration and verification gates."
 requires-python = ">=3.11"
 license = {text = "MIT"}
 dependencies = ["mcp>=1.6,<2.0", "textual>=0.89"]

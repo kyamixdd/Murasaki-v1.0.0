@@ -1,6 +1,6 @@
 # Murasaki: Provider-Neutral Multi-Agent AI Coding Assistant
 
-**Murasaki is an open-source, provider-neutral AI coding workflow for long-running software development.** It brings an engineering lead and 33 specialist agents to Claude Code, Qoder, VS Code, Codex, OpenCode, and Antigravity, while keeping each IDE's model and credentials under your control.
+**Murasaki is an open-source, provider-neutral AI coding workflow for long-running software development.** It brings an engineering lead and 58 specialist agents to Claude Code, Qoder, VS Code, Codex, OpenCode, and Antigravity, while keeping each IDE's model and credentials under your control.
 
 Use Murasaki to understand an existing codebase, plan and implement changes, run checks, recover from interrupted work, and continue toward a verified result—not just receive a review or a plan.
 
@@ -14,7 +14,7 @@ Use Murasaki to understand an existing codebase, plan and implement changes, run
 
 Most coding agents are optimized for a single request. Murasaki is designed to help an IDE agent manage a larger engineering task from discovery through implementation and verification:
 
-- **A lead agent with specialist support:** Murasaki Boss coordinates 33 focused roles across architecture, backend, frontend, AI/ML, data, testing, security, operations, documentation, and more.
+- **A lead agent with specialist support:** Murasaki Boss coordinates 58 focused roles across architecture, backend, frontend, AI/ML, data, testing, security, operations, documentation, and more.
 - **Long-running task discipline:** break work into bounded tasks, track dependencies and blockers, preserve useful progress, and continue after interruptions where the host or runtime supports it.
 - **Implementation-first guidance:** inspect the repository, make scoped changes, run relevant checks, and report verified outcomes and remaining limitations.
 - **Provider-neutral IDE profiles:** use your IDE's selected model, provider, and credentials instead of embedding a model endpoint or API key in Murasaki's agent profiles.
@@ -120,7 +120,7 @@ The TUI supports Overview, Agents, and Sessions navigation, plus `Ctrl+1`, `Ctrl
 
 ## How the team works
 
-**Murasaki Boss** is the engineering lead. It scopes a task, identifies constraints and acceptance criteria, coordinates relevant specialists, and keeps ownership of the end-to-end outcome. The 33 specialist roles provide focused support; they are not 33 always-running processes.
+**Murasaki Boss** is the engineering lead. It scopes a task, identifies constraints and acceptance criteria, coordinates relevant specialists, and keeps ownership of the end-to-end outcome. The 58 specialist roles provide focused support; they are not 58 always-running processes.
 
 The optional Python workflow runtime can schedule dependent tasks, run independent work in parallel, preserve workflow state, and make a bounded recovery handoff when an agent fails or stops. Native IDE sessions rely on the host's available tools, subagent support, and durable-session features; those capabilities vary by IDE and are not universally guaranteed.
 

@@ -9,7 +9,13 @@ from scripts.package_ide_bundle import BUNDLE_DIRECTORY, build_bundle, project_v
 
 ROOT = Path(__file__).resolve().parents[1]
 PROFILE_PREFIX = f"{BUNDLE_DIRECTORY}/profiles/"
-PROFILE_COUNT = 34
+PROFILE_COUNT = len(
+    [
+        path
+        for path in (ROOT / "agents").glob("*.md")
+        if path.name not in {"BOSS.md", "ENGINEERING_CONSTITUTION.md"}
+    ]
+) + 1
 
 
 @pytest.fixture(scope="module")

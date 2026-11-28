@@ -61,7 +61,7 @@ def test_server_build_engine_has_no_default_provider(monkeypatch, tmp_path):
     engine, registry = build_engine()
 
     assert engine.provider is None
-    assert len(registry.all()) == 33
+    assert len(registry.all()) == len(AgentRegistry(root / "agents").all())
 
 
 def test_cli_reports_missing_provider_without_fallback(tmp_path):

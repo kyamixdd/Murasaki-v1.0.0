@@ -76,7 +76,12 @@ def test_qoder_plugin_mcp_config_starts_and_lists_tools(tmp_path):
 def test_qoder_plugin_agent_profiles_inherit_model_and_source_prompts():
     profiles = list((PLUGIN / "agents").glob("*.md"))
 
-    assert len(profiles) == 34
+    source_roles = [
+        path
+        for path in (ROOT / "agents").glob("*.md")
+        if path.name not in {"BOSS.md", "ENGINEERING_CONSTITUTION.md"}
+    ]
+    assert len(profiles) == len(source_roles) + 1
     for profile in profiles:
         content = profile.read_text(encoding="utf-8")
         assert re.search(r"(?m)^model: inherit$", content)

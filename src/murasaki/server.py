@@ -43,7 +43,7 @@ async def run_coding_team(task: str, max_parallel: int | None = None, session_id
  engine,_=build_engine(); return await engine.run(task,max_parallel,session_id)
 @mcp.tool()
 def list_specialist_agents() -> list[dict]:
- """List the 33 registered specialist coding agents and their role descriptions."""
+ """List all registered specialist coding agents and their role descriptions."""
  _,registry=build_engine(); return [{"id":a.id,"name":a.name,"mission":a.prompt.split("## Mission\n",1)[-1].split("\n",1)[0]} for a in registry.all()]
 @mcp.tool()
 def inspect_workspace(path: str = ".") -> list[str]:

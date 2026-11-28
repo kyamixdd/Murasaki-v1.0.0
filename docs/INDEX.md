@@ -12,7 +12,7 @@ This index maps the project documentation to the implementation and states what 
 | [User Manual](USER_MANUAL.md) | Install the GitHub workspace bundle or generate profiles and configure all six supported IDEs |
 | [IDE Compatibility](IDE_COMPATIBILITY.md) | Host-by-host profiles, routing limits, and runtime verification scope |
 | [Workflow](WORKFLOW.md) | Task intake, execution, review, recovery, and safety defaults |
-| [Agent Directory](AGENT_DIRECTORY.md) | Boss and 33 specialist role identifiers |
+| [Agent Directory](AGENT_DIRECTORY.md) | Boss and 58 specialist role identifiers |
 
 ## Operations and verification
 
@@ -36,12 +36,10 @@ This index maps the project documentation to the implementation and states what 
 ## Verification snapshot
 
 - Project version is `1.0.0`; Python package requires Python 3.11 or newer.
-- The repository includes automated tests for workflow behavior, generated profiles, provider adapters, CLI/MCP runtime integration, Qoder packaging, and MCP startup.
-- OpenCode CLI 2.4.2 listed all 34 generated profiles, and its debug configuration loaded `default_agent: murasaki-boss`.
-- Current workspace verification: `python -m pytest -q` — 68 passed; `ruff check .` — passed; provider CLI/MCP wiring was tested against a local HTTP endpoint, and the Murasaki IDE workspace ZIP was built and its installer tests passed locally.
-- A real external provider request is not verified: no provider credentials or running local model are configured in this workspace.
-- GitHub release publication is not verified for this checkout; no Git remote is configured. The release workflow attaches the ZIP when a matching version tag is pushed to GitHub.
-- The benchmark harness `--self-test` was previously verified without model calls; it is not an accuracy result.
-- VS Code 1.148.0 is installed, but the agent picker and automatic routing were not runtime-tested.
-- Claude Code, Qoder CLI/desktop picker, Codex CLI, and Antigravity were not runtime-tested in this workspace.
-- Generated instructions and profile presence are not proof of end-to-end behavior. See [IDE Compatibility](IDE_COMPATIBILITY.md) for per-host limitations.
+- This branch expands the source registry from 33 to 58 specialist roles plus Boss. The native profile generator derives the host-specific profile count from source roles; the generated workspace bundle should contain 59 profiles (Boss + 58 specialists).
+- The base branch's previously recorded verification was `python -m pytest -q` — 68 passed and `ruff check .` — passed. Those results predate the changes on this branch and are not evidence that this branch passes.
+- Branch CI and local execution of the expanded registry, profile generation, Qoder packaging, and responsive TUI tests have not yet been confirmed. Do not treat this branch as release-ready until CI succeeds and generated profile/package checks are run.
+- A real external provider request is not verified: no provider credentials or running local model are configured in the workspace.
+- GitHub release publication is not verified for this checkout; the release workflow attaches the ZIP when a matching version tag is pushed to GitHub.
+- The benchmark harness `--self-test` is not an accuracy result.
+- VS Code, Claude Code, Qoder CLI/desktop picker, Codex CLI, and Antigravity runtime routing are host-dependent; generated instructions and profile presence do not prove end-to-end behavior. See [IDE Compatibility](IDE_COMPATIBILITY.md) for per-host limitations.

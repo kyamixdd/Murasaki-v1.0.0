@@ -87,7 +87,7 @@ def manifest() -> dict:
         "name": "qoder-murasaki",
         "version": "1.0.0",
         "displayName": "Murasaki Coding Team",
-        "description": "A long-running coding workflow with a Boss agent, 33 specialist subagents, and optional MCP tools.",
+        "description": "A long-running coding workflow with a Boss agent, 58 specialist subagents, and optional MCP tools.",
         "license": "MIT",
         "keywords": ["coding", "engineering", "agents", "mcp", "testing"],
     }
