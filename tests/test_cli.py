@@ -6,10 +6,13 @@ from types import SimpleNamespace
 from murasaki import cli
 
 
-def test_no_arguments_prints_cli_help(monkeypatch, capsys):
+def test_no_arguments_launches_tui(monkeypatch):
+    calls = []
+    from murasaki import tui
+    monkeypatch.setattr(tui.MurasakiTUI, "run", lambda self: calls.append("launched"))
     monkeypatch.setattr("sys.argv", ["murasaki"])
     assert cli.main() == 0
-    assert "usage: murasaki" in capsys.readouterr().out.lower()
+    assert calls == ["launched"]
 
 
 def test_version(monkeypatch, capsys):
