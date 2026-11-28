@@ -116,3 +116,15 @@ def test_generation_preserves_unmanaged_routing_configuration(tmp_path, relative
 
     assert unmanaged.read_text(encoding="utf-8") == "user-owned configuration\n"
     assert not (tmp_path / ".claude" / "agents").exists()
+
+
+def test_checked_in_native_profiles_match_current_source_after_ci_sync(tmp_path):
+    generate_profiles(tmp_path)
+    for platform, relative in PROFILE_DIRECTORIES.items():
+        expected_root = tmp_path / relative
+        tracked_root = ROOT / relative
+        expected = {path.relative_to(expected_root).as_posix(): path.read_text(encoding="utf-8")
+                    for path in expected_root.rglob("*") if path.is_file()}
+        tracked = {path.relative_to(tracked_root).as_posix(): path.read_text(encoding="utf-8")
+                   for path in tracked_root.rglob("*") if path.is_file()}
+        assert tracked == expected, f"{platform} generated profiles are stale; run scripts/sync_ide_profiles.py"
