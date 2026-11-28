@@ -5,12 +5,14 @@ Murasaki is a CLI-first engineering runtime. Its primary user interface is a Tex
 ## Runtime components
 
 - **TUI:** `src/murasaki/tui.py` provides the monochrome terminal command center, task input, specialist directory/search views, and local diagnostics.
-- **CLI:** `src/murasaki/cli.py` launches the TUI by default and provides direct `run`, `agents`, and `mcp` commands.
+- **CLI:** `src/murasaki/cli/` contains the entry point, command handlers, and output helpers. `murasaki` launches the TUI by default; direct `run`, `agents`, `config`, `session`, `verify`, and `mcp` commands are available.
 - **Boss and specialists:** `agents/BOSS.md`, 58 specialist role prompts, the Engineering Constitution, and operational skills. These files are the source of truth, not generated IDE integrations.
 - **Registry:** discovers role markdown files and constructs the specialist directory.
-- **Engine:** plans requirement-tagged work, validates dependencies, runs eligible tasks, records checkpoints, and routes bounded recovery.
-- **Provider:** explicitly configured provider adapter; credentials and model selection are not inherited from another application.
-- **Workspace:** project-scoped file operations guarded by configuration and explicit process consent.
+- **Core:** `src/murasaki/core/` contains the engine, orchestration facade, task records, and verification ledger. It plans requirement-tagged work, validates dependencies, runs eligible tasks, records checkpoints, and routes bounded recovery.
+- **Providers:** `src/murasaki/providers/` contains provider contracts and adapters. Provider selection is explicit; credentials and model selection are not inherited from another application.
+- **Workspace:** `src/murasaki/workspace/` contains project-scoped file operations guarded by configuration and explicit process consent.
+- **Memory:** `src/murasaki/memory/` contains the local project journal and resumable checkpoints.
+- **Verification:** `src/murasaki/core/verification.py` models independent evidence states; agent-reported completion is not a release pass.
 - **MCP:** optional protocol adapter exposing workflow and workspace tools to MCP-compatible hosts.
 - **Desktop adapter:** optional, separately consent-gated local GUI interaction for visual testing.
 

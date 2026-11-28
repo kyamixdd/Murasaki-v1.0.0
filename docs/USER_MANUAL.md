@@ -56,6 +56,10 @@ A run requires a configured provider adapter. The provider is not inherited from
 ```bash
 murasaki agents list
 murasaki agents show backend_engineer
+murasaki config
+murasaki session list
+murasaki session show <session-id>
+murasaki verify --session-id <session-id>
 ```
 
 These commands use the runtime engine initialization path; configure the provider environment as described below before using the CLI agent commands.

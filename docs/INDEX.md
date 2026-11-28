@@ -12,6 +12,7 @@ Murasaki is a CLI-first AI engineering team with a Textual terminal command cent
 ## Architecture and operation
 
 - [Team architecture](TEAM_ARCHITECTURE.md): runtime components and responsibilities.
+- [Project structure](PROJECT_STRUCTURE.md): source package map and module responsibilities.
 - [Workflow](WORKFLOW.md): planning, delegation, implementation, review, and verification.
 - [Long-run operations](LONG_RUN_OPERATIONS.md): checkpoints, limits, and recovery.
 - [Quality scorecard](QUALITY_SCORECARD.md): evidence-based engineering evaluation.

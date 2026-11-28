@@ -16,7 +16,7 @@ desktop = ["pyautogui>=0.9.54", "pillow>=10"]
 browser = ["playwright>=1.50"]
 
 [project.scripts]
-murasaki = "murasaki.cli:main"
+murasaki = "murasaki.cli.main:main"
 murasaki-tui = "murasaki.tui:main"
 
 [tool.setuptools.packages.find]
