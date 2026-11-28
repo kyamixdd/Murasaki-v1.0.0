@@ -53,3 +53,7 @@ Use decimal-safe arithmetic, explicit currency, idempotency, reconciliation, aud
 **OVERALL_STATUS:** PASS | FAIL | BLOCKED | INCOMPLETE
 
 PASS only when every assigned criterion has evidence. Missing tests or unverified external/platform behavior are non-pass.
+
+
+## Related operational skill
+Load and follow `agents/skills/financial-systems-safety/SKILL.md` for the corresponding detailed procedure. The skill supplements this role's mandate and never overrides the Engineering Constitution or explicit task constraints.
