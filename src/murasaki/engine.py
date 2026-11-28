@@ -23,7 +23,9 @@ TOOLS=[
  {"type":"function","function":{"name":"workspace_list","description":"List project files, excluding common generated directories.","parameters":{"type":"object","properties":{"path":{"type":"string"},"limit":{"type":"integer"}},"required":[]}}},
  {"type":"function","function":{"name":"workspace_read","description":"Read a UTF-8 project file. Do not request secrets.","parameters":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]}}},
  {"type":"function","function":{"name":"workspace_search","description":"Search project text for a literal query.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}},
+ {"type":"function","function":{"name":"workspace_preview_write","description":"Preview a diff for a task-declared file without changing it. Requires explicit workspace write consent.","parameters":{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"},"requirement_id":{"type":"string"}},"required":["path","content","requirement_id"]}}},
  {"type":"function","function":{"name":"workspace_write","description":"Create or update a task-declared file inside the project workspace. Writes require an assigned requirement ID and are recorded in workflow results.","parameters":{"type":"object","properties":{"path":{"type":"string"},"content":{"type":"string"},"requirement_id":{"type":"string"}},"required":["path","content","requirement_id"]}}},
+ {"type":"function","function":{"name":"workspace_rollback","description":"Roll back a prior workspace write using its backup ID; refuses if the target changed since the write.","parameters":{"type":"object","properties":{"backup_id":{"type":"string"}},"required":["backup_id"]}}},
  {"type":"function","function":{"name":"run_command","description":"Run one allowlisted test, lint, build, or inspection command without a shell. Requires explicit local command-execution consent.","parameters":{"type":"object","properties":{"command":{"type":"string"}},"required":["command"]}}},
  {"type":"function","function":{"name":"desktop_launch","description":"Launch a specific local application for opt-in GUI testing. Requires local consent environment flags.","parameters":{"type":"object","properties":{"executable":{"type":"string"},"args":{"type":"array","items":{"type":"string"}},"wait_seconds":{"type":"number"}},"required":["executable"]}}},
  {"type":"function","function":{"name":"desktop_action","description":"Perform a consent-gated local GUI action or capture a screenshot. Do not interact with passwords or sensitive data.","parameters":{"type":"object","properties":{"action":{"type":"string","enum":["screenshot","click","type","hotkey","scroll","move","drag","press"]},"x":{"type":"integer"},"y":{"type":"integer"},"clicks":{"type":"integer"},"text":{"type":"string"},"keys":{"type":"array","items":{"type":"string"}},"amount":{"type":"integer"},"path":{"type":"string"},"button":{"type":"string"},"duration":{"type":"number"},"end_x":{"type":"integer"},"end_y":{"type":"integer"},"key":{"type":"string"}},"required":["action"]}}},
@@ -69,7 +71,7 @@ class AgentEngine:
   if name=="workspace_list": return self.workspace.list_files(args.get("path","."),args.get("limit",200))
   if name=="workspace_read": return self.workspace.read_file(args["path"])
   if name=="workspace_search": return self.workspace.search(args["query"])
-  if name=="workspace_write":
+  if name in {"workspace_write","workspace_preview_write"}:
    if args["requirement_id"] not in self._active_requirements.get(): raise ValueError("Write requirement_id must belong to this task’s assigned requirement_ids")
    allowed_files=self._active_files.get()
    if allowed_files is not None:
@@ -80,7 +82,9 @@ class AgentEngine:
     }
     if target not in declared:
      raise ValueError("Write path must be declared in this task's files")
-   return self.workspace.write_file(args["path"],args["content"],args["requirement_id"])
+   method=self.workspace.preview_write if name=="workspace_preview_write" else self.workspace.write_file
+   return method(args["path"],args["content"],args["requirement_id"])
+  if name=="workspace_rollback": return self.workspace.rollback_write(args["backup_id"])
   if name=="run_command": return self.workspace.run_command(args["command"])
   if name=="desktop_launch": return DesktopGUI(self.workspace).launch(args["executable"],args.get("args"),args.get("wait_seconds",2))
   if name=="desktop_action":
@@ -168,10 +172,20 @@ class AgentEngine:
   test_tasks=[t for t in tasks if t["agent"] in test_agents]
   if self.require_tests_for_code_changes and has_code_changes and not test_tasks:
    raise RuntimeError("Code-change plan must include a dedicated testing task")
-  code_tasks=[t for t in tasks if any(Path(f).suffix.lower() in code_suffixes for f in t.get("files",[]))]
+  code_tasks=[t for t in tasks if any(Path(f).suffix.lower() in code_suffixes for f in t.get("files",[])) and t["agent"] not in test_agents]
+  for test_task in test_tasks:
+   missing=[t["id"] for t in code_tasks if t["id"]!=test_task["id"] and t["id"] not in test_task.get("depends_on",[])]
+   if code_tasks and missing:
+    raise RuntimeError(f"Testing task must depend on all implementation tasks: {', '.join(missing)}")
   for reviewer in reviewer_tasks:
    missing=[t["id"] for t in code_tasks if t["id"]!=reviewer["id"] and t["id"] not in reviewer.get("depends_on",[])]
    if missing: raise RuntimeError(f"Reviewer task must depend on all code tasks: {', '.join(missing)}")
+  final_tasks=[t for t in tasks if t["agent"]=="build_release_verifier"]
+  if self.require_independent_review and not final_tasks:
+   raise RuntimeError("Plan must include a separate build_release_verifier final verification task")
+  for final_task in final_tasks:
+   missing=[t["id"] for t in tasks if t["id"]!=final_task["id"] and t["id"] not in final_task.get("depends_on",[])]
+   if missing: raise RuntimeError(f"Final verification task must depend on all preceding tasks: {', '.join(missing)}")
   if mapped != reqids: raise RuntimeError("Every requirement must be mapped to at least one task")
   for t in tasks:
    if any(dep not in ids or dep==t["id"] for dep in t.get("depends_on",[])): raise RuntimeError("Plan has invalid dependency")
@@ -202,7 +216,7 @@ class AgentEngine:
    "previous_results":prior,
    "relevant_project_memory":relevant,
    "recovery_handoff":recovery_context,
-   "required_write_mapping":"Every workspace_write must include a requirement_id from this task's requirement_ids.",
+   "required_write_mapping":"Every workspace_preview_write and workspace_write must include a requirement_id from this task's requirement_ids. Preview diffs before writing; do not write unless workspace write consent is enabled.",
   },ensure_ascii=False)[:40000]
   messages=[{"role":"system","content":agent.prompt+"\nRead agents/ENGINEERING_CONSTITUTION.md. Understand the assigned project area before changing it. For implementation work, do not stop at analysis or recommendations: perform the assigned change and verification, repairing in-scope failures where possible. Do not wait for unsolicited opinions or approval between safe steps. Only edit files relevant to the task and map edits to requirement IDs. Execute the specified verification. Do not claim a test passed unless tool output proves it. End with exactly one line: OVERALL_STATUS: PASS, FAIL, BLOCKED, or INCOMPLETE. Use PASS only when all assigned criteria have supporting evidence; otherwise report the truthful non-pass status."},{"role":"user","content":context}]
   token=self._active_requirements.set(tuple(task.get("requirement_ids",[])))
