@@ -39,3 +39,26 @@ def test_quality_suite_requires_evidence_and_complete_categories():
     assert report["result"] == "FAIL"
     assert report["complete_category_coverage"] is False
     assert report["category_scores"]["implementation"]["passed"] == 0
+
+
+def test_provider_runner_exposes_repeatable_case_selection_and_seeded_defect(tmp_path):
+    from argparse import Namespace
+    from evals.run_agent_quality_suite import seed_case, selected_cases
+
+    args = Namespace(case=["review-seeded-defect"])
+    cases = selected_cases(args)
+    assert len(cases) == 1
+    assert cases[0]["category"] == "review_accuracy"
+    seed_case(tmp_path, cases[0]["id"])
+    seeded = (tmp_path / "src" / "discount.py").read_text(encoding="utf-8")
+    assert "Seeded defect" in seeded
+    assert "percent / 100" in seeded
+
+
+def test_provider_runner_rejects_unknown_case():
+    from argparse import Namespace
+    import pytest
+    from evals.run_agent_quality_suite import selected_cases
+
+    with pytest.raises(ValueError, match="Unknown evaluation case"):
+        selected_cases(Namespace(case=["not-a-real-case"]))
