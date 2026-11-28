@@ -137,3 +137,8 @@ Murasaki/
 - [Security policy](SECURITY.md)
 
 Murasaki reports evidence and limitations; an agent's completion message alone is not proof that a task is correct or release-ready. A human remains responsible for approving consequential external actions and releases.
+
+
+## Project structure
+
+The runtime is split into `src/murasaki/cli`, `core`, `providers`, `workspace`, `memory`, and `mcp`. See [Project Structure](docs/PROJECT_STRUCTURE.md) for the full source map and responsibilities.
