@@ -94,7 +94,7 @@ class MurasakiTUI(App[None]):
     #meta { height: 1; color: #a8a69e; }
     #menu-title { height: 1; color: #f0eddf; text-style: bold; }
     #menu { height: 15; grid-size: 2 5; grid-columns: 1fr 1fr;
-        grid-rows: 1fr 1fr 1fr 1fr 1fr; column-gap: 2; row-gap: 0; }
+        grid-rows: 1fr 1fr 1fr 1fr 1fr; grid-gutter: 0 2; }
     .nav-item { width: 100%; height: 3; background: #111112; color: #bdbbb3;
         border: none; content-align: left middle; padding: 0 2; }
     .nav-item:hover { background: #222223; color: #f0eddf; }
