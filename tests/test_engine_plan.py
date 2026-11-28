@@ -18,7 +18,12 @@ def engine(tmp_path, payload):
     return AgentEngine(Provider(payload),registry,Workspace(tmp_path),"Boss prompt")
 
 def sample_plan():
-    return {"summary":"test plan","requirements":[{"id":"REQ-001","statement":"feature","acceptance_criteria":["observable behavior"],"verification":"pytest"}],"tasks":[{"id":"T1","agent":"unit_test_engineer","title":"test","description":"test","requirement_ids":["REQ-001"],"acceptance_criteria":["test passes"],"depends_on":[],"files":["tests/test_x.py"],"verification":"pytest"},{"id":"T2","agent":"code_reviewer","title":"review","description":"review changes","requirement_ids":["REQ-001"],"acceptance_criteria":["review findings reported"],"depends_on":["T1"],"files":[],"verification":"inspect diff"}]}
+    return {"summary":"test plan","requirements":[{"id":"REQ-001","statement":"feature","acceptance_criteria":["observable behavior"],"verification":"pytest"}],"tasks":[
+        {"id":"T1","agent":"backend_engineer","title":"implement","description":"implement behavior","requirement_ids":["REQ-001"],"acceptance_criteria":["behavior implemented"],"depends_on":[],"files":["src/feature.py"],"verification":"pytest"},
+        {"id":"T2","agent":"unit_test_engineer","title":"test","description":"test implementation","requirement_ids":["REQ-001"],"acceptance_criteria":["test passes"],"depends_on":["T1"],"files":["tests/test_x.py"],"verification":"pytest"},
+        {"id":"T3","agent":"code_reviewer","title":"review","description":"review changes","requirement_ids":["REQ-001"],"acceptance_criteria":["review findings reported"],"depends_on":["T1","T2"],"files":[],"verification":"inspect diff"},
+        {"id":"T4","agent":"build_release_verifier","title":"final verification","description":"verify evidence","requirement_ids":["REQ-001"],"acceptance_criteria":["all required evidence checked"],"depends_on":["T1","T2","T3"],"files":[],"verification":"independent gate"}
+    ]}
 
 def test_plan_accepts_complete_requirement_trace(tmp_path):
     e=engine(tmp_path,sample_plan())
@@ -63,13 +68,13 @@ def test_plan_cannot_schedule_reserved_recovery_specialist(tmp_path):
 
 def test_reviewer_must_wait_for_code_tasks(tmp_path):
     plan=sample_plan()
-    plan["tasks"][1]["depends_on"]=[]
-    with pytest.raises(RuntimeError,match="depend on all code tasks"):
+    plan["tasks"][2]["depends_on"]=[]
+    with pytest.raises(RuntimeError,match="(?i)reviewer task must depend on all code tasks"):
         asyncio.run(engine(tmp_path,plan).plan("implement"))
 
 def test_code_plan_requires_dedicated_test_task(tmp_path):
     plan=sample_plan()
-    plan["tasks"][0]["agent"]="frontend_engineer"
+    plan["tasks"].pop(1)
     with pytest.raises(RuntimeError,match="dedicated testing task"):
         asyncio.run(engine(tmp_path,plan).plan("implement"))
 
@@ -79,7 +84,9 @@ def test_task_write_must_use_assigned_requirement(tmp_path):
     with pytest.raises(ValueError,match="assigned requirement"):
         e._tool("workspace_write",{"path":"a.txt","content":"x","requirement_id":"REQ-002"})
 
-def test_task_write_must_use_declared_file(tmp_path):
+def test_task_write_must_use_declared_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("MURASAKI_WRITES_ENABLED", "true")
+    monkeypatch.setenv("MURASAKI_WRITES_CONSENT", "I_ALLOW_WORKSPACE_WRITES")
     e=engine(tmp_path,sample_plan())
     e._active_requirements.set(("REQ-001",))
     e._active_files.set(("src/assigned.py",))
@@ -141,9 +148,9 @@ def test_blocker_stops_dependent_tasks(tmp_path):
     assert "T1" in result["failed"]
     assert "T2" in e.memory.resume("blocked-task")["pending"]
     assert e.memory.resume("blocked-task")["task_progress"]["T1"]["recovery_attempts"] == 1
-    assert e.assigned_agents == ["unit_test_engineer", "recovery_specialist"]
+    assert e.assigned_agents == ["backend_engineer", "recovery_specialist"]
     asyncio.run(e.run("implement",session_id="blocked-task"))
-    assert e.assigned_agents == ["unit_test_engineer", "recovery_specialist"]
+    assert e.assigned_agents == ["backend_engineer", "recovery_specialist"]
 
 def test_blocker_does_not_stop_independent_ready_work(tmp_path):
     class BranchingEngine(AgentEngine):
@@ -202,3 +209,27 @@ def test_blocker_does_not_stop_independent_ready_work(tmp_path):
     assert "T_CONTINUE" in result["completed"]
     assert "T_DEPENDENT" in e.memory.resume("independent-after-blocker")["pending"]
     assert ("T_DEPENDENT","code_reviewer") not in e.assigned_tasks
+
+
+def test_testing_task_must_wait_for_implementation(tmp_path):
+    plan=sample_plan()
+    plan["tasks"][1]["depends_on"]=[]
+    with pytest.raises(RuntimeError,match="Testing task must depend on all implementation tasks"):
+        asyncio.run(engine(tmp_path,plan).plan("implement"))
+
+
+def test_final_verifier_must_be_separate_and_wait_for_every_task(tmp_path):
+    plan=sample_plan()
+    plan["tasks"][3]["depends_on"]=["T1","T2"]
+    with pytest.raises(RuntimeError,match="Final verification task must depend on all preceding tasks"):
+        asyncio.run(engine(tmp_path,plan).plan("implement"))
+
+
+def test_plan_adds_separate_final_verifier_when_legacy_plan_omits_it(tmp_path):
+    plan=sample_plan()
+    plan["tasks"].pop()
+    result=asyncio.run(engine(tmp_path,plan).plan("implement"))
+    final=[task for task in result["tasks"] if task["agent"]=="build_release_verifier"]
+    assert len(final)==1
+    assert final[0]["depends_on"]==["T1","T2","T3"]
+    assert final[0]["files"]==[]

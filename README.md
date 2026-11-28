@@ -209,3 +209,29 @@ The benchmark self-test checks the harness without making model calls. It should
 ## License
 
 Murasaki is distributed under the [MIT License](LICENSE).
+
+
+## Workspace write safety
+
+Python-runtime workspace writes are disabled by default. Enable them only with
+`write_enabled = true` in `config/team.toml` and the explicit
+`MURASAKI_WRITES_ENABLED=true` plus
+`MURASAKI_WRITES_CONSENT=I_ALLOW_WORKSPACE_WRITES` process flags. The runtime
+provides a read-only diff preview, atomic replacement, hash-verified backups,
+and conservative rollback. See [Workspace write safety](docs/WRITE_SAFETY.md).
+
+Run `python scripts/sync_ide_profiles.py` to regenerate native IDE profiles and
+refresh the Qoder plugin from the source agent registry. The IDE workspace
+bundle build invokes this sync step so generated integrations are refreshed
+during packaging. CI runs the sync and validates the generated Qoder/native
+role coverage before tests.
+
+
+## Agent evaluation
+
+The repeatable quality suite includes seeded implementation, test-quality,
+review, false-pass, recovery, and adversarial cases. Run actual workflows with
+a configured provider using `python evals/run_agent_quality_suite.py`; writes
+and commands require explicit flags. Review the captured evidence, then score
+annotated records with `python evals/agent_quality_suite.py`. The scorecard
+does not substitute for independent evidence review.
