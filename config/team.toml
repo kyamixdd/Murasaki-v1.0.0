@@ -1,0 +1,35 @@
+[team]
+name = "Murasaki"
+max_parallel_agents = 4
+max_tool_rounds_per_agent = 12
+max_plan_tasks = 12
+max_retries = 1
+workspace = "."
+write_enabled = true
+allow_release_actions = false
+
+[provider]
+# Ollama: base_url = "http://localhost:11434/v1", model = "qwen3.5:9b" (example)
+# Any OpenAI-compatible endpoint can be used. Credentials come from environment variables.
+base_url = "http://localhost:11434/v1"
+model = "qwen3.5:9b"
+api_key_env = "OPENAI_API_KEY"
+
+[workflow]
+require_review = true
+require_tests_for_code_changes = true
+stop_on_blocker = true
+
+[quality_gates]
+require_requirement_ledger = true
+require_acceptance_criteria = true
+require_independent_review = true
+require_tests_for_code_changes = true
+release_status_default = "NOT_VERIFIED"
+max_plan_tasks = 20
+
+[desktop]
+enabled_by_environment = true
+failsafe_corner_abort = true
+screenshot_directory = "artifacts/gui"
+# GUI access requires both explicit environment consent flags; see docs/DESKTOP_TESTING.md.

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "murasaki-coding-team"
+version = "1.0.0"
+description = "Murasaki: a coordinated 30-specialist software engineering team with MCP integration and verification gates."
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = ["mcp>=1.6,<2.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+desktop = ["pyautogui>=0.9.54", "pillow>=10"]
+browser = ["playwright>=1.50"]
+
+
+[project.scripts]
+murasaki = "murasaki.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

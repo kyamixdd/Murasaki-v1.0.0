@@ -1,0 +1,14 @@
+import argparse, asyncio, json, os
+from pathlib import Path
+from .server import build_engine
+
+def main():
+ p=argparse.ArgumentParser(prog="murasaki"); sub=p.add_subparsers(dest="cmd",required=True)
+ run=sub.add_parser("run"); run.add_argument("task"); run.add_argument("--parallel",type=int,default=4); run.add_argument("--session-id",help="Reuse this ID to resume a saved workflow checkpoint")
+ sub.add_parser("agents"); sub.add_parser("mcp")
+ a=p.parse_args()
+ if a.cmd=="mcp":
+  from .server import main as serve; serve(); return
+ engine,registry=build_engine()
+ if a.cmd=="agents": print("\n".join(f"{x.id}: {x.name}" for x in registry.all())); return
+ result=asyncio.run(engine.run(a.task,a.parallel,a.session_id)); print(json.dumps(result,indent=2,ensure_ascii=False))
