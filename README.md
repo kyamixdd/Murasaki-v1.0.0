@@ -120,7 +120,7 @@ The TUI supports Overview, Agents, and Sessions navigation, plus `Ctrl+1`, `Ctrl
 
 ## How the team works
 
-**Murasaki Boss** is the engineering lead. It scopes a task, identifies constraints and acceptance criteria, coordinates relevant specialists, and keeps ownership of the end-to-end outcome. The 33 specialist roles provide focused support; they are not 33 always-running processes.
+**Murasaki Boss** is the engineering lead. It scopes a task, identifies constraints and acceptance criteria, coordinates relevant specialists, and keeps ownership of the end-to-end outcome. The 58 specialist roles provide focused support; they are not 58 always-running processes.
 
 The optional Python workflow runtime can schedule dependent tasks, run independent work in parallel, preserve workflow state, and make a bounded recovery handoff when an agent fails or stops. Native IDE sessions rely on the host's available tools, subagent support, and durable-session features; those capabilities vary by IDE and are not universally guaranteed.
 
