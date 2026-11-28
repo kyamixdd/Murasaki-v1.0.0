@@ -2,16 +2,17 @@
 
 **Murasaki is a command-line AI software engineering team powered by a Boss agent and 58 specialist agents.** It plans, delegates, implements, tests, reviews, and tracks long-running software work in your project workspace.
 
-Murasaki is CLI-only: it does not install native IDE agent profiles, IDE plugins, generated editor configurations, or a graphical dashboard. The specialist role files are the core of the product and are loaded by the Python CLI runtime.
+Murasaki is CLI-only: no native IDE agent profiles, IDE plugins, or generated editor configurations. Its terminal interface (TUI) is the primary command-center experience, while the specialist prompts remain the core of the engineering team.
 
 ## What it does
 
 - **Boss-led orchestration:** Murasaki Boss owns task scope, requirement tracking, specialist selection, task dependencies, recovery, and final status.
 - **58 focused specialists:** backend, frontend, mobile, desktop, AI/ML, security, QA, release, data, research, and domain specialists.
+- **Reference-inspired TUI:** warm ivory typography, pixel-industrial glyphs, a compact two-column system index, and a minimal operations console.
 - **Implementation workflow:** inspect a project, plan bounded tasks, dispatch specialists, apply scoped workspace changes, run checks, review, and report evidence.
 - **Provider-neutral:** configure a compatible model endpoint or a custom provider adapter. Credentials remain in environment variables.
 - **Persistent sessions:** resume a workflow using its session ID and saved checkpoint.
-- **Optional MCP server:** expose the same runtime to MCP-compatible clients without shipping native IDE integrations.
+- **Optional MCP server:** expose the same runtime to MCP-compatible clients.
 
 ## Install
 
@@ -29,9 +30,27 @@ For a built wheel, install the wheel file directly:
 python -m pip install dist/murasaki_coding_team-1.0.0-py3-none-any.whl
 ```
 
-A package-index release is not implied until one is published.
+The Textual dependency provides the interactive terminal interface. A package-index release is not implied until one is published.
 
 ## Quick start
+
+Launch the terminal command center:
+
+```bash
+murasaki
+# or
+murasaki tui
+# or
+murasaki-tui
+```
+
+Inside the TUI, use arrow keys to navigate, Enter to open a system, R to focus task input, A to open the specialist index, and Q or Esc to exit. Enter a task in the prompt at the bottom to start a Boss-led workflow.
+
+Run a task directly without opening the interface:
+
+```bash
+murasaki run "Inspect this project, fix the failing tests, and verify the result"
+```
 
 List all registered specialists:
 
@@ -45,12 +64,6 @@ Inspect a specialist's complete instructions:
 murasaki agents show backend_engineer
 ```
 
-Run a coding task in the current directory:
-
-```bash
-murasaki run "Inspect this project, fix the failing tests, and verify the result"
-```
-
 Choose a workspace and concurrency limit:
 
 ```bash
@@ -61,14 +74,6 @@ Resume a saved workflow:
 
 ```bash
 murasaki run "Continue from the previous checkpoint" --session-id <session-id>
-```
-
-See all commands:
-
-```bash
-murasaki --help
-murasaki agents --help
-murasaki run --help
 ```
 
 ## Provider configuration
@@ -99,6 +104,7 @@ Murasaki/
 ├── config/                 # CLI runtime configuration
 ├── src/murasaki/
 │   ├── cli.py              # Command-line entry point
+│   ├── tui.py              # Interactive terminal command center
 │   ├── engine.py           # Multi-agent workflow engine
 │   ├── registry.py         # Specialist discovery
 │   ├── provider.py         # Provider interface
