@@ -14,4 +14,6 @@ jobs:
       - run: python -m compileall -q src tests
       - run: python scripts/sync_ide_profiles.py
       - run: python scripts/build_qoder_plugin.py
+      - run: python evals/run_planning_benchmark.py --self-test
+      - run: python evals/agent_quality_suite.py evals/quality_suite_smoke_cases.json
       - run: python -m pytest
