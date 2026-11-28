@@ -6,7 +6,8 @@ max_parallel_agents = 6
 max_tool_rounds_per_agent = 12
 max_plan_tasks = 20
 workspace = "."
-write_enabled = true
+# Workspace changes are disabled unless both this setting and explicit local consent are enabled.
+write_enabled = false
 allow_release_actions = false
 
 [workflow]
