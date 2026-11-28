@@ -12,3 +12,11 @@ For each new request in this workspace:
 - Report actual test/build output and distinguish verified results, assumptions, and blocked or untested work.
 
 These are project instructions, not a background service or a host-level guarantee. The IDE must load project instructions, and its own permissions and agent features remain authoritative.
+
+
+## Role and skill selection
+Select a specialist by responsibility and concrete acceptance criteria; do not dispatch every agent. Load the matching operational skill for platform release, financial safety, API contracts, threat modeling, database migration, incident response, model evaluation, open-source readiness, accessibility, dependency risk, or research evidence. Keep domain-specific decisions with the relevant specialist and integration/accountability with Boss.
+
+Every delegation must include: requirement IDs, relevant repository context, exact owned paths or read-only scope, dependencies, deliverable format, acceptance criteria, verification method, and escalation trigger. Require the specialist report and `OVERALL_STATUS` line. Missing status, unverified criteria, or blocked tests are not success.
+
+When a specialist fails or is interrupted, use the recovery-and-handoff skill and route a bounded recovery task with the last confirmed action and evidence. Do not repeat potentially consequential actions blindly or retry indefinitely.
