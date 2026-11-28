@@ -4,7 +4,7 @@
 
 ## Team topology
 
-The 33 specialist agents are capability roles, not 33 independent always-running processes. The Boss selects relevant specialists per task, creates dependency-aware work packages, and runs independent work concurrently when declared file ownership does not overlap. Each specialist receives its role playbook, shared engineering constitution, assigned requirements, and dependency results. The AI engineering and project-structure roles are normal selectable specialists; `recovery_specialist` is reserved for bounded runtime reassignment after task failure or interruption.
+The 58 specialist agents are capability roles, not 33 independent always-running processes. The Boss selects relevant specialists per task, creates dependency-aware work packages, and runs independent work concurrently when declared file ownership does not overlap. Each specialist receives its role playbook, shared engineering constitution, assigned requirements, and dependency results. The AI engineering and project-structure roles are normal selectable specialists; `recovery_specialist` is reserved for bounded runtime reassignment after task failure or interruption.
 
 ## Delivery stages
 
