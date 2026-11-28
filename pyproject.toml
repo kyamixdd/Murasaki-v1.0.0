@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "A CLI-first, provider-neutral AI software engineering team with 58+ specialist agents."
 requires-python = ">=3.11"
 license = {text = "MIT"}
-dependencies = ["mcp>=1.6,<2.0"]
+dependencies = ["mcp>=1.6,<2.0", "textual>=0.70,<2.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8", "build>=1.2", "twine>=5"]
@@ -17,6 +17,7 @@ browser = ["playwright>=1.50"]
 
 [project.scripts]
 murasaki = "murasaki.cli:main"
+murasaki-tui = "murasaki.tui:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
