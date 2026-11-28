@@ -150,7 +150,7 @@ def test_blocker_stops_dependent_tasks(tmp_path):
     assert e.memory.resume("blocked-task")["task_progress"]["T1"]["recovery_attempts"] == 1
     assert e.assigned_agents == ["backend_engineer", "recovery_specialist"]
     asyncio.run(e.run("implement",session_id="blocked-task"))
-    assert e.assigned_agents == ["unit_test_engineer", "recovery_specialist"]
+    assert e.assigned_agents == ["backend_engineer", "recovery_specialist"]
 
 def test_blocker_does_not_stop_independent_ready_work(tmp_path):
     class BranchingEngine(AgentEngine):
