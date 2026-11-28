@@ -5,23 +5,41 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "murasaki-coding-team"
 version = "1.0.0"
-description = "Murasaki: a coordinated extensible specialist software engineering team with MCP integration and verification gates."
+description = "A CLI-first, provider-neutral AI software engineering team with 58+ specialist agents."
 requires-python = ">=3.11"
 license = {text = "MIT"}
-dependencies = ["mcp>=1.6,<2.0", "textual>=0.89"]
+dependencies = ["mcp>=1.6,<2.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.8"]
+dev = ["pytest>=8", "ruff>=0.8", "build>=1.2", "twine>=5"]
 desktop = ["pyautogui>=0.9.54", "pillow>=10"]
 browser = ["playwright>=1.50"]
 
-
 [project.scripts]
 murasaki = "murasaki.cli:main"
-agentforge-team = "murasaki.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.data-files]
+"agents" = ["agents/*.md"]
+"agents/skills" = ["agents/skills/README.md"]
+"agents/skills/accessible-interface-verification" = ["agents/skills/accessible-interface-verification/SKILL.md"]
+"agents/skills/agent-quality-gates" = ["agents/skills/agent-quality-gates/SKILL.md"]
+"agents/skills/api-contract-engineering" = ["agents/skills/api-contract-engineering/SKILL.md"]
+"agents/skills/database-change-safety" = ["agents/skills/database-change-safety/SKILL.md"]
+"agents/skills/dependency-risk-review" = ["agents/skills/dependency-risk-review/SKILL.md"]
+"agents/skills/financial-systems-safety" = ["agents/skills/financial-systems-safety/SKILL.md"]
+"agents/skills/incident-response" = ["agents/skills/incident-response/SKILL.md"]
+"agents/skills/model-evaluation" = ["agents/skills/model-evaluation/SKILL.md"]
+"agents/skills/murasaki-workflow" = ["agents/skills/murasaki-workflow/SKILL.md", "agents/skills/murasaki-workflow/ROUTING.md"]
+"agents/skills/opensource-release-readiness" = ["agents/skills/opensource-release-readiness/SKILL.md"]
+"agents/skills/platform-release-validation" = ["agents/skills/platform-release-validation/SKILL.md"]
+"agents/skills/recovery-and-handoff" = ["agents/skills/recovery-and-handoff/SKILL.md"]
+"agents/skills/research-evidence" = ["agents/skills/research-evidence/SKILL.md"]
+"agents/skills/security-threat-model" = ["agents/skills/security-threat-model/SKILL.md"]
+"agents/skills/structured-delivery" = ["agents/skills/structured-delivery/SKILL.md"]
+"config" = ["config/team.toml"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]

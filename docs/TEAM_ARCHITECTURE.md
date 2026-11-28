@@ -1,10 +1,15 @@
 # Team Architecture and Operating Model
 
-> Project version: 1.0.0 · Updated: 2026-11-28
+Murasaki is a CLI-first engineering runtime. The Boss coordinates the canonical specialist role prompts in `agents/`; the Python registry discovers the roles and the engine assigns only the specialists needed for each task.
 
-## Team topology
+## Runtime components
 
-The 58 specialist agents are capability roles, not 33 independent always-running processes. The Boss selects relevant specialists per task, creates dependency-aware work packages, and runs independent work concurrently when declared file ownership does not overlap. Each specialist receives its role playbook, shared engineering constitution, assigned requirements, and dependency results. The AI engineering and project-structure roles are normal selectable specialists; `recovery_specialist` is reserved for bounded runtime reassignment after task failure or interruption.
+- **CLI:** `murasaki` provides task execution, specialist listing/inspection, session resume, and the optional MCP server command.
+- **Boss and specialists:** role prompts, Engineering Constitution, and operational skills remain under `agents/`. They are the core product data, not generated editor integrations.
+- **Engine:** plans requirement-tagged work, validates dependencies, runs eligible tasks, records checkpoints, and routes bounded recovery.
+- **Provider:** the CLI uses an explicitly configured provider adapter. It does not inherit a model or credentials from another application.
+- **Workspace:** file operations are scoped to the selected project and guarded by configured write consent and task ownership.
+- **MCP:** optional protocol adapter that exposes the same CLI runtime to MCP clients.
 
 ## Delivery stages
 
@@ -17,25 +22,14 @@ The 58 specialist agents are capability roles, not 33 independent always-running
 7. Evidence-based final verification
 8. Human release decision
 
-For implementation requests, intake and architecture are preparation rather than terminal responses. The Boss remains responsible for integrating specialist output through the final verification; a review report is a gate to act on, not a reason to abandon the requested work.
+## Task and verification rules
 
-## Why task completion is not release readiness
+Specialist roles are capabilities, not always-running processes. The Boss selects relevant roles, creates dependency-aware work packages, and runs independent work concurrently only when declared file ownership does not overlap. Each specialist receives its role playbook, shared engineering constitution, assigned requirements, and dependency results.
 
-An agent may misunderstand a request, generate incorrect tests, or misread tool output. The engine therefore labels results as agent-reported, returns write hashes and requirement IDs, and keeps release status `NOT_VERIFIED`. A human or separately configured verification process must confirm criteria against actual behavior.
+Tasks with overlapping declared file paths are serialized. Dependencies must reference known task IDs, and cycles are rejected. The configured concurrency is six; runtime concurrency is capped at eight. Code-change plans require tests and independent review when the quality gates are enabled.
 
-## Parallelism rules
-
-- Tasks with overlapping declared file paths are serialized, and file writes are limited to the exact paths declared for that task.
-- Tasks with no declared file paths are run alone.
-- Dependencies must reference known task IDs.
-- Cycles are rejected before execution.
-- The checked-in Python config allows 6 concurrent agents; the runtime enforces a hard maximum of 8.
-- A specialist should never edit a shared interface without communicating the contract and dependency to the Boss.
+Agent-reported completion is not release readiness. The runtime retains `NOT_VERIFIED` until acceptance criteria have independent evidence. A human or separate verifier must confirm actual behavior.
 
 ## Desktop and visual testing
 
-The GUI adapter is opt-in and locally consent-gated. It supports real pointer/keyboard actions and screenshot capture. Screenshots are sent to the provider as image content only if the configured model/provider supports vision. Murasaki does not currently register browser tools; use a separate browser-capable MCP client or run project Playwright tests through an explicitly enabled command environment.
-
-## Host activation
-
-IDE-native agent profiles are loaded by the host. Generated project instructions request Boss-led work in instruction-aware hosts, while the OpenCode workspace configuration selects the Boss for new sessions. Other hosts may require explicit agent selection or invocation. These files are not a daemon and cannot bypass host permissions or guarantee that a model follows an instruction.
+The optional desktop adapter is a CLI runtime capability, not a graphical Murasaki application. It is locally consent-gated and supports launching a specific executable, bounded pointer/keyboard actions, and screenshot capture. Screenshots are sent to the configured provider only when image content is supported. Murasaki does not include a built-in browser agent; use project Playwright tests or an explicitly configured external tool.

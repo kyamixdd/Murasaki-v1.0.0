@@ -1,9 +1,9 @@
 # Murasaki operational skills
 
-These reusable playbooks supplement the canonical role prompts in `agents/*.md`. The Boss selects a skill when its trigger matches the task; specialists must follow the Engineering Constitution and host permissions first.
+These reusable playbooks supplement the canonical role prompts in `agents/*.md`. The Boss selects a skill when its trigger matches the task; specialists must follow the Engineering Constitution and CLI runtime permissions first.
 
 ## Core workflow
-- [Murasaki workflow](murasaki-workflow/SKILL.md) — multi-agent task lifecycle and IDE-native execution
+- [Murasaki workflow](murasaki-workflow/SKILL.md) — multi-agent task lifecycle through the CLI
 - [Structured delivery](structured-delivery/SKILL.md) — requirements, bounded implementation, verification, handoff
 - [Agent quality gates](agent-quality-gates/SKILL.md) — prompt structure, skill design, and repeatable agent evaluation
 - [Recovery and handoff](recovery-and-handoff/SKILL.md) — interruption, partial work, safe resume
@@ -22,4 +22,4 @@ These reusable playbooks supplement the canonical role prompts in `agents/*.md`.
 - [Research evidence](research-evidence/SKILL.md) — source quality, freshness, corroboration, uncertainty
 
 ## Maintenance contract
-Keep source prompts canonical. Update generated IDE profiles with `python scripts/sync_ide_profiles.py`; build the Qoder plugin with `python scripts/build_qoder_plugin.py`. Review generated diffs and run the full test suite. A prompt or profile existing is not proof that a host IDE loads it or that the agent performs correctly; validate actual host behavior separately.
+Keep the canonical role prompts and operational skills in `agents/`. The CLI registry loads them directly; there are no generated IDE copies to synchronize. Run the CLI regression suite and agent evaluations after role or runtime changes.

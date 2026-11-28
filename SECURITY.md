@@ -4,9 +4,9 @@
 
 ## Project status and scope
 
-Murasaki is a local-first development workflow with native IDE agent profiles and an optional Python CLI/MCP runtime. The Python process can inspect and write project files; command execution and desktop automation are separate opt-in capabilities. Native IDE agents operate under the permissions granted by their host.
+Murasaki is a local-first CLI engineering runtime with an optional MCP adapter. The Python process can inspect and write project files; command execution and desktop automation are separate opt-in capabilities. The project does not ship native IDE profiles, plugins, editor-specific generated files, or a graphical dashboard.
 
-The project reports version **1.0.0** (`VERSION`). This policy applies to the current source tree and generated integrations. It is not a security certification or a promise that an IDE, model provider, adapter, or third-party project is secure.
+The project reports version **1.0.0** (`VERSION`). This policy applies to the CLI source tree and packaged runtime. It is not a security certification or a promise that a model provider, adapter, or third-party project is secure.
 
 ## Reporting a vulnerability
 
@@ -18,17 +18,10 @@ Reports will be investigated and coordinated before public disclosure where prac
 
 ## Security model and boundaries
 
-### Native IDE agents
-
-- The host IDE supplies the model/provider, credentials, tools, workspace, and permission prompts.
-- Murasaki profiles and routing instructions do not grant capabilities or override host policy.
-- Project instructions are prompts, not enforcement controls. They do not replace tool permissions, sandboxing, or human review.
-- Automatic routing is session-local and host-dependent. Murasaki does not run a background listener that monitors chats, files, or IDE requests.
-
 ### Python CLI/MCP runtime
 
 - `MURASAKI_WORKSPACE` selects the project root. File paths are resolved and rejected if they escape that root.
-- Workspace writes are recorded with hashes and requirement IDs and must target files assigned to the task. The configured `write_enabled` setting defaults to `true`; it is not a user-approval gate.
+- Workspace writes are recorded with hashes and requirement IDs and must target files assigned to the task. The configured `write_enabled` setting defaults to `false`; it is not a per-file human approval gate. Explicit environment consent is also required.
 - Common sensitive filenames and locations are filtered from listings and blocked from direct read/write: `.env` files (except `.env.example`), credential/key filenames, `.key`/`.pem`/`.p12`/`.pfx` files, and `.git`, `.ssh`, `.aws`, and `.azure` directories. This is a filename/path filter, not comprehensive secret detection.
 - Command execution is disabled unless both `MURASAKI_COMMANDS_ENABLED=true` and `MURASAKI_COMMANDS_CONSENT=I_ALLOW_WORKSPACE_COMMANDS` are present in the process environment.
 - When enabled, commands use a fixed executable allowlist, are launched with `shell=False`, reject common shell operators, and have a bounded timeout. Python, package managers, build tools, and test tools can still execute project code with the permissions of the Murasaki process. This is not an OS sandbox.
@@ -54,4 +47,4 @@ Reports will be investigated and coordinated before public disclosure where prac
 
 ## Verification notes
 
-Security behavior is covered by repository tests, but tests do not prove the absence of vulnerabilities. IDE-specific permission behavior, external adapters, provider services, generated integrations, and target-project code must be assessed in their actual environment. See the [security and verification guidance](docs/VERIFICATION_PROTOCOL.md), [desktop testing guide](docs/DESKTOP_TESTING.md), and [IDE compatibility matrix](docs/IDE_COMPATIBILITY.md).
+Security behavior is covered by repository tests, but tests do not prove the absence of vulnerabilities. IDE-specific permission behavior, external adapters, provider services, provider services, and target-project code must be assessed in their actual environment. See the [security and verification guidance](docs/VERIFICATION_PROTOCOL.md) and [desktop testing guide](docs/DESKTOP_TESTING.md).
