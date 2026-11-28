@@ -18,7 +18,12 @@ def engine(tmp_path, payload):
     return AgentEngine(Provider(payload),registry,Workspace(tmp_path),"Boss prompt")
 
 def sample_plan():
-    return {"summary":"test plan","requirements":[{"id":"REQ-001","statement":"feature","acceptance_criteria":["observable behavior"],"verification":"pytest"}],"tasks":[{"id":"T1","agent":"unit_test_engineer","title":"test","description":"test","requirement_ids":["REQ-001"],"acceptance_criteria":["test passes"],"depends_on":[],"files":["tests/test_x.py"],"verification":"pytest"},{"id":"T2","agent":"code_reviewer","title":"review","description":"review changes","requirement_ids":["REQ-001"],"acceptance_criteria":["review findings reported"],"depends_on":["T1"],"files":[],"verification":"inspect diff"}]}
+    return {"summary":"test plan","requirements":[{"id":"REQ-001","statement":"feature","acceptance_criteria":["observable behavior"],"verification":"pytest"}],"tasks":[
+        {"id":"T1","agent":"backend_engineer","title":"implement","description":"implement behavior","requirement_ids":["REQ-001"],"acceptance_criteria":["behavior implemented"],"depends_on":[],"files":["src/feature.py"],"verification":"pytest"},
+        {"id":"T2","agent":"unit_test_engineer","title":"test","description":"test implementation","requirement_ids":["REQ-001"],"acceptance_criteria":["test passes"],"depends_on":["T1"],"files":["tests/test_x.py"],"verification":"pytest"},
+        {"id":"T3","agent":"code_reviewer","title":"review","description":"review changes","requirement_ids":["REQ-001"],"acceptance_criteria":["review findings reported"],"depends_on":["T1","T2"],"files":[],"verification":"inspect diff"},
+        {"id":"T4","agent":"build_release_verifier","title":"final verification","description":"verify evidence","requirement_ids":["REQ-001"],"acceptance_criteria":["all required evidence checked"],"depends_on":["T1","T2","T3"],"files":[],"verification":"independent gate"}
+    ]}
 
 def test_plan_accepts_complete_requirement_trace(tmp_path):
     e=engine(tmp_path,sample_plan())
@@ -79,7 +84,9 @@ def test_task_write_must_use_assigned_requirement(tmp_path):
     with pytest.raises(ValueError,match="assigned requirement"):
         e._tool("workspace_write",{"path":"a.txt","content":"x","requirement_id":"REQ-002"})
 
-def test_task_write_must_use_declared_file(tmp_path):
+def test_task_write_must_use_declared_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("MURASAKI_WRITES_ENABLED", "true")
+    monkeypatch.setenv("MURASAKI_WRITES_CONSENT", "I_ALLOW_WORKSPACE_WRITES")
     e=engine(tmp_path,sample_plan())
     e._active_requirements.set(("REQ-001",))
     e._active_files.set(("src/assigned.py",))
