@@ -5,7 +5,7 @@ from pathlib import Path
 
 from mcp.server.fastmcp import FastMCP
 
-from .engine import AgentEngine
+from .core.engine import AgentEngine
 from .provider import ChatProvider, load_provider
 from .registry import AgentRegistry
 from .workspace import Workspace
