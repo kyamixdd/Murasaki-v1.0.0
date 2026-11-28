@@ -3,13 +3,13 @@ from pathlib import Path
 from murasaki.registry import AgentRegistry
 
 
-def test_registry_discovers_all_specialist_roles():
+def test_registry_discovers_extensible_specialist_team():
     root = Path(__file__).resolve().parents[1]
     registry = AgentRegistry(root / "agents")
     ids = registry.ids()
-    assert len(ids) >= 33
+    assert len(ids) >= 58
     assert len(set(ids)) == len(ids)
-    assert {"ai_engineering_specialist", "project_structure_maintainer", "recovery_specialist"} <= set(ids)
+    assert {"ai_engineering_specialist", "project_structure_maintainer", "recovery_specialist", "windows_application_specialist", "macos_application_specialist", "ios_application_specialist", "android_application_specialist", "public_market_specialist", "financial_software_specialist", "quantitative_research_specialist", "crypto_market_specialist", "accessibility_auditor"} <= set(ids)
 
 
 def test_specialist_prompt_uses_shared_contract_and_compact_role_profile():
