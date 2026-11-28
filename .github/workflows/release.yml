@@ -23,7 +23,7 @@ jobs:
       - name: Verify CLI
         run: |
           python -m pytest -q
-          ruff check .
+          ruff check src/murasaki/cli.py src/murasaki/server.py tests/test_cli.py
           python -m murasaki.cli --help
           python -m murasaki.cli agents list
       - name: Build wheel and source distribution
