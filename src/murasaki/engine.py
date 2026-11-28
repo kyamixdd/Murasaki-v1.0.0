@@ -177,10 +177,12 @@ class AgentEngine:
    missing=[t["id"] for t in code_tasks if t["id"]!=test_task["id"] and t["id"] not in test_task.get("depends_on",[])]
    if code_tasks and missing:
     raise RuntimeError(f"Testing task must depend on all implementation tasks: {', '.join(missing)}")
+  reviewed_tasks=code_tasks+test_tasks
   for reviewer in reviewer_tasks:
-   missing=[t["id"] for t in code_tasks if t["id"]!=reviewer["id"] and t["id"] not in reviewer.get("depends_on",[])]
+   missing=[t["id"] for t in reviewed_tasks if t["id"]!=reviewer["id"] and t["id"] not in reviewer.get("depends_on",[])]
    if missing: raise RuntimeError(f"Reviewer task must depend on all code tasks: {', '.join(missing)}")
   final_tasks=[t for t in tasks if t["agent"]=="build_release_verifier"]
+  if len(final_tasks)>1: raise RuntimeError("Plan must contain exactly one separate final verification task")
   if self.require_independent_review and not final_tasks:
    raise RuntimeError("Plan must include a separate build_release_verifier final verification task")
   for final_task in final_tasks:
