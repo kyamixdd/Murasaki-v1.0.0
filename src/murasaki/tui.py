@@ -109,7 +109,7 @@ class MurasakiApp(App[None]):
     }
 
     #side-panel {
-        width: 1fr;
+        width: 2fr;
         padding: 1 2;
         margin-left: 2;
     }
@@ -199,6 +199,25 @@ class MurasakiApp(App[None]):
         border-top: solid #303030;
         padding-top: 1;
         color: #808080;
+    }
+
+    @media (max-width: 84) {
+        #frame { padding: 0 1; }
+        #content-grid { layout: vertical; }
+        #main-panel, #side-panel { width: 1fr; min-height: 12; }
+        #side-panel { margin-left: 0; margin-top: 1; }
+        #provider-status { display: none; }
+        #hero-title { height: auto; }
+        #hero-copy { height: auto; }
+        #run-task { width: 14; }
+    }
+
+    @media (max-width: 54) {
+        #navigation Button { min-width: 8; width: 1fr; margin-right: 0; }
+        #main-panel { padding: 1 1; }
+        #composer { height: auto; layout: vertical; }
+        #task-input { width: 1fr; }
+        #run-task { width: 1fr; margin-left: 0; margin-top: 1; }
     }
 
     """
