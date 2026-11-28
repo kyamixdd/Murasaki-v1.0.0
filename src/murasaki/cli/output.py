@@ -1,7 +1,15 @@
-"""Shared output helpers."""
+"""Shared terminal output helpers."""
 import json
-def print_json(v): print(json.dumps(v,indent=2,ensure_ascii=False,default=str))
-def print_table(rows):
- if not rows: print("(no entries)"); return
- w=max(len(str(k)) for k,_ in rows)
- for k,v in rows: print(f"{k:<{w}}  {v}")
+
+
+def print_json(value) -> None:
+    print(json.dumps(value, indent=2, ensure_ascii=False, default=str))
+
+
+def print_table(rows) -> None:
+    if not rows:
+        print("(no entries)")
+        return
+    width = max(len(str(key)) for key, _ in rows)
+    for key, value in rows:
+        print(f"{key:<{width}}  {value}")

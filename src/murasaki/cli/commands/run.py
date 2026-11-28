@@ -1,7 +1,23 @@
-import asyncio,os
-from ..output import print_json
-from ...server import build_engine
+"""Execute a Boss-led engineering workflow."""
+import asyncio
+import os
+
 from ...core.orchestrator import Orchestrator
-def execute(a):
- if a.workspace is not None: os.environ["MURASAKI_WORKSPACE"]=str(a.workspace.expanduser().resolve())
- engine,_=build_engine(); result=asyncio.run(Orchestrator(engine).run(" ".join(a.task),a.parallel,a.session_id)); print_json(result); return 0
+from ...server import build_engine
+from ..output import print_json
+
+
+def execute(args) -> int:
+    if args.workspace is not None:
+        os.environ["MURASAKI_WORKSPACE"] = str(args.workspace.expanduser().resolve())
+
+    engine, _ = build_engine()
+    result = asyncio.run(
+        Orchestrator(engine).run(
+            " ".join(args.task),
+            args.parallel,
+            args.session_id,
+        )
+    )
+    print_json(result)
+    return 0
