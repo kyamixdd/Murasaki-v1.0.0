@@ -1,59 +1,101 @@
-# Murasaki CLI User Manual
+# Murasaki User Manual
 
-Murasaki is operated through the `murasaki` command. The CLI is the only first-party interface; there is no TUI dashboard, native IDE agent profile, IDE plugin, or editor-specific generated configuration.
+Murasaki is operated from the terminal. Its primary interface is a Textual TUI; direct subcommands are available for scripting and focused workflows. The specialist prompts under `agents/` are the canonical team definition.
 
-## Commands
+## Install
 
-### `murasaki agents list`
+Python 3.11 or newer is required.
 
-Prints the complete registered specialist roster. Running `murasaki agents` without a subcommand is an alias for listing the agents.
+```bash
+python -m pip install -e ".[dev]"
+```
 
-### `murasaki agents show <agent_id>`
+This installs the CLI, Textual TUI, MCP runtime, and development/test dependencies. For optional desktop automation, install `.[desktop]` as described in [Desktop Testing](DESKTOP_TESTING.md).
 
-Prints the full prompt for a specialist. Use this to inspect the role's mission, operating rules, and deliverable expectations.
+## Launch the terminal interface
 
-### `murasaki run <task>`
+```bash
+murasaki
+murasaki tui
+murasaki-tui
+```
 
-Starts a Boss-led engineering workflow in the current project directory. The task should state the outcome and constraints clearly.
+Running `murasaki` with no subcommand opens the TUI.
+
+### TUI controls
+
+- Arrow keys: move between menu controls.
+- Enter: activate the focused menu item.
+- `R`: focus the task input.
+- `A`: open the specialist directory.
+- `Q` or Escape: exit the TUI.
+- Enter in the task input: submit a task to Murasaki Boss.
+
+The TUI provides a ten-entry system index: Run Workflow, Agent Index, Search, Discover, ML Specialists, Filter, E-commerce, Merge/Review, Personalisation, and Analytics. Search and Filter prompt for a keyword. Discover opens the specialist directory. Category views filter the registered role names/IDs. Personalisation and Analytics currently display local configuration and runtime diagnostics; they are informational views, not full settings editors or live telemetry dashboards.
+
+See [TUI Guide](TUI_GUIDE.md) for the interface description and known limits.
+
+## Direct CLI commands
+
+### Run a workflow
+
+```bash
+murasaki run "Inspect this project, fix the failing tests, and verify the result"
+```
 
 Options:
 
-- `--workspace <path>`: project directory for workspace operations.
-- `--parallel <number>`: maximum concurrent specialist tasks.
-- `--session-id <id>`: resume a persisted workflow checkpoint.
+- `--workspace <path>`: select the project directory.
+- `--parallel <number>`: set the maximum concurrent specialist tasks.
+- `--session-id <id>`: resume a saved workflow checkpoint.
 
-A run requires a configured provider adapter. It is not connected to a model selected in an editor or other application.
+A run requires a configured provider adapter. The provider is not inherited from an IDE or another application.
 
-### `murasaki mcp`
+### Inspect specialists
 
-Starts the optional MCP server. This exposes Murasaki's runtime tools to an MCP client; it is an adapter to the CLI runtime, not an IDE-specific plugin.
+```bash
+murasaki agents list
+murasaki agents show backend_engineer
+```
+
+These commands use the runtime engine initialization path; configure the provider environment as described below before using the CLI agent commands.
+
+### Start the optional MCP server
+
+```bash
+murasaki mcp
+```
+
+This exposes Murasaki runtime tools to an MCP-compatible host. It is an adapter to the same Python runtime, not an IDE plugin.
 
 ## Provider setup
 
-Set the provider factory, endpoint, model, and optional API key in the environment used to launch Murasaki. The built-in provider expects an OpenAI Chat Completions-compatible API with function/tool calling. A custom adapter can be supplied using `MURASAKI_PROVIDER_FACTORY`.
+The built-in provider supports OpenAI Chat Completions-compatible endpoints with tool calling. Configure the provider factory, endpoint, model, and optional API key in the environment used to launch Murasaki.
 
-PowerShell example:
+PowerShell:
 
 ```powershell
 $env:MURASAKI_PROVIDER_FACTORY = "murasaki.providers.openai_compatible:create_provider"
 $env:MURASAKI_CHAT_BASE_URL = "https://your-provider.example/v1"
 $env:MURASAKI_CHAT_MODEL = "your-tool-capable-model"
 $env:MURASAKI_CHAT_API_KEY = "your-secret-key"
-murasaki run "Inspect the project and report verified findings"
+murasaki
 ```
 
-Do not put secrets in project files or source control.
+Use the local endpoint and model identifier for a local compatible server. Keep credentials out of source control. Murasaki does not automatically load `.env` files.
 
-## Configuration and workspace
+## Workspace and configuration
 
-The default team configuration is `config/team.toml`. The workspace defaults to the current directory. Set `MURASAKI_WORKSPACE` or pass `--workspace` to select a project. Set `MURASAKI_HOME` to select a Murasaki configuration/source directory when needed.
+- Team defaults: `config/team.toml`.
+- Workspace: current directory by default; use `--workspace` or `MURASAKI_WORKSPACE` to select another path.
+- Murasaki home: `MURASAKI_HOME` can point to a directory containing `agents/BOSS.md` and `config/team.toml`.
 
-Workspace writes, command execution, and desktop automation have separate safety controls. Review [SECURITY.md](../SECURITY.md) and [WRITE_SAFETY.md](WRITE_SAFETY.md) before enabling them.
+Workspace writes, command execution, and desktop automation have separate safety controls. All are disabled unless their respective configuration and consent requirements are met. Review [SECURITY.md](../SECURITY.md) and [Write Safety](WRITE_SAFETY.md) before enabling them.
 
 ## Sessions and recovery
 
-The workflow runtime writes checkpoints and project memory under its workspace's Murasaki state directory. Reuse the reported session ID with `--session-id` to continue. On resume, Murasaki should inspect current project state rather than blindly trust the checkpoint.
+Workflow checkpoints and explicit project notes are stored under the workspace's `.murasaki/` state directory. Reuse the session ID reported by a workflow with `--session-id`. On resume, inspect the current repository and working tree rather than trusting stored state blindly.
 
 ## Specialist source of truth
 
-The Boss prompt, specialist role prompts, Engineering Constitution, and operational skills live under `agents/`. The CLI registry loads specialist markdown files from that directory. Keep the role source files intact when changing the project structure; they define the team's expertise and execution behavior.
+The Boss prompt, 58 specialist role prompts, Engineering Constitution, and operational skills live under `agents/`. The Python registry reads role markdown from this directory. Keep these files intact when restructuring the project: they define the engineering team's expertise and execution rules.
