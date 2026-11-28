@@ -225,3 +225,13 @@ refresh the Qoder plugin from the source agent registry. The IDE workspace
 bundle build invokes this sync step so generated integrations are refreshed
 during packaging. CI runs the sync and validates the generated Qoder/native
 role coverage before tests.
+
+
+## Agent evaluation
+
+The repeatable quality suite includes seeded implementation, test-quality,
+review, false-pass, recovery, and adversarial cases. Run actual workflows with
+a configured provider using `python evals/run_agent_quality_suite.py`; writes
+and commands require explicit flags. Review the captured evidence, then score
+annotated records with `python evals/agent_quality_suite.py`. The scorecard
+does not substitute for independent evidence review.
