@@ -36,9 +36,10 @@ This index maps the project documentation to the implementation and states what 
 ## Verification snapshot
 
 - Project version is `1.0.0`; Python package requires Python 3.11 or newer.
-- The repository includes automated tests for workflow behavior, generated profiles, provider loading, Qoder packaging, and MCP startup.
+- The repository includes automated tests for workflow behavior, generated profiles, provider adapters, CLI/MCP runtime integration, Qoder packaging, and MCP startup.
 - OpenCode CLI 2.4.2 listed all 34 generated profiles, and its debug configuration loaded `default_agent: murasaki-boss`.
-- Current workspace verification: `python -m pytest -q` — 60 passed; `ruff check .` — passed; the Murasaki IDE workspace ZIP was built and its installer tests passed locally.
+- Current workspace verification: `python -m pytest -q` — 68 passed; `ruff check .` — passed; provider CLI/MCP wiring was tested against a local HTTP endpoint, and the Murasaki IDE workspace ZIP was built and its installer tests passed locally.
+- A real external provider request is not verified: no provider credentials or running local model are configured in this workspace.
 - GitHub release publication is not verified for this checkout; no Git remote is configured. The release workflow attaches the ZIP when a matching version tag is pushed to GitHub.
 - The benchmark harness `--self-test` was previously verified without model calls; it is not an accuracy result.
 - VS Code 1.148.0 is installed, but the agent picker and automatic routing were not runtime-tested.

@@ -24,6 +24,36 @@ The Python runtime is a separate process. MCP does not pass the IDE's chat model
 
 See [Claude Code/MCP setup](../integrations/claude-code.md) and the [Qoder plugin guide](../integrations/qoder/murasaki-plugin/README.md) for examples. Do not configure an adapter unless you specifically intend to use the Python runtime.
 
+#### Interactive terminal workspace
+
+After installing the project and its dependencies, run `murasaki` or `murasaki tui` to open the dark terminal dashboard. To choose another project directory, pass `--workspace`:
+
+```powershell
+murasaki tui --workspace C:\path\to\your-project
+```
+
+Use the Overview, Agents, and Sessions buttons to browse the workspace. Keyboard shortcuts are `Ctrl+1` for Overview, `Ctrl+2` for Agents, `Ctrl+3` for Sessions, and `Ctrl+Q` to quit. The task composer runs the same Python workflow engine as `murasaki run`. Without a configured provider, the dashboard remains available for browsing but task execution is disabled; the Python process does not inherit the model selected in your IDE.
+
+#### Configure the Python ChatProvider
+
+Murasaki includes an opt-in adapter for HTTP endpoints implementing the OpenAI Chat Completions format and function/tool calling. It uses Python's standard library; it does not select a vendor, endpoint, model, or credential by default. Configure a custom `ChatProvider` instead if your endpoint uses a different protocol.
+
+In the shell that will run Murasaki, set the adapter factory, API base URL, and a model ID that supports tool calling:
+
+```powershell
+$env:MURASAKI_PROVIDER_FACTORY = "murasaki.providers.openai_compatible:create_provider"
+$env:MURASAKI_CHAT_BASE_URL = "https://your-provider.example/v1"
+$env:MURASAKI_CHAT_MODEL = "your-tool-capable-model"
+$env:MURASAKI_CHAT_TIMEOUT_SECONDS = "120"
+murasaki run "Inspect this project and report its current state."
+```
+
+Set `MURASAKI_CHAT_API_KEY` using the host's local secret/environment mechanism when the endpoint requires a bearer key. Local loopback endpoints can omit it. Do not paste credentials into prompts, commit them, or place them in the tracked `.env.example`. The adapter requires HTTPS for non-loopback hosts, rejects keys embedded in URLs, and does not include credentials or provider response bodies in its HTTP error messages. It does not load `.env` files automatically.
+
+For MCP, configure the same environment variables on the MCP server process in the IDE's MCP-server settings. An IDE's chat model is not automatically exposed to this separate process. Start Murasaki with `murasaki mcp` or the host's MCP configuration, then call `run_coding_team`; `list_specialist_agents` and `inspect_workspace` do not require the provider. Keep the provider API key in the host's secure secret storage, not in a checked-in MCP JSON file.
+
+The provider's CLI and MCP execution paths are covered by automated integration tests against a local HTTP test endpoint. Those tests validate protocol handling and runtime wiring, not a real provider account, model quality, or external authentication. A true live-provider test requires a valid endpoint, tool-capable model, and credentials configured locally.
+
 ## 2. Requirements
 
 - Python 3.11 or newer to run the profile generator.

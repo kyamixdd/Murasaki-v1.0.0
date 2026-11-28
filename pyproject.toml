@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Murasaki: a coordinated 33-specialist software engineering team with MCP integration and verification gates."
 requires-python = ">=3.11"
 license = {text = "MIT"}
-dependencies = ["mcp>=1.6,<2.0"]
+dependencies = ["mcp>=1.6,<2.0", "textual>=0.89"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.8"]
@@ -24,5 +24,5 @@ agentforge-team = "murasaki.cli:main"
 where = ["src"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src", "."]
 testpaths = ["tests"]

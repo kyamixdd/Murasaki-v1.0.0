@@ -71,14 +71,16 @@ This is a workspace-profile bundle, not a single universal IDE extension. The op
 
 ## Optional Python CLI and MCP runtime
 
-The Python runtime is separate from the native IDE profiles. It does **not** inherit the model selected in your IDE and does not bundle a hard-coded AI provider. To run model-backed team workflows, install and configure a `ChatProvider` adapter of your choice.
+The Python runtime is separate from the native IDE profiles. It does **not** inherit the model selected in your IDE and does not select a provider by default. It includes an opt-in Chat Completions-compatible `ChatProvider`; you can also supply your own adapter through `MURASAKI_PROVIDER_FACTORY`.
 
 Install the project from a local checkout:
 
 ```powershell
 python -m pip install -e .
-murasaki agents
+murasaki
 ```
+
+`murasaki` opens the dark interactive terminal workspace; `murasaki tui` is the explicit equivalent. Use `murasaki tui --workspace C:\path\to\project` to open a specific project. The dashboard can browse agent profiles and saved sessions without a provider. Running a task requires a separately configured Python `ChatProvider` and does not inherit your IDE's selected model.
 
 The CLI can also start the MCP server:
 
@@ -88,15 +90,33 @@ murasaki mcp
 
 The MCP server exposes tools to list agents, inspect a workspace, and run the coding team. Listing and inspection do not require a model provider; `run_coding_team` does. Configure the provider adapter with `MURASAKI_PROVIDER_FACTORY`, and use `MURASAKI_HOME` and `MURASAKI_WORKSPACE` to select the project and workspace as needed. Do not put credentials in source control. The [user manual](docs/USER_MANUAL.md) and [example MCP configuration](integrations/mcp.json) cover configuration and host setup in detail.
 
+### Configure the built-in ChatProvider
+
+The built-in adapter uses the OpenAI Chat Completions request/response format over HTTPS. It works with endpoints implementing that protocol and function calling; non-compatible endpoints can use a custom adapter. The provider is **opt-in** and needs a model ID and endpoint. A bearer API key is optional for local loopback services and is read from the process environment, never printed or stored by Murasaki.
+
+Set these variables in the same shell that launches the CLI, or in the MCP server's host-managed environment:
+
+```powershell
+$env:MURASAKI_PROVIDER_FACTORY = "murasaki.providers.openai_compatible:create_provider"
+$env:MURASAKI_CHAT_BASE_URL = "https://your-provider.example/v1"
+$env:MURASAKI_CHAT_MODEL = "your-tool-capable-model"
+# Set MURASAKI_CHAT_API_KEY through your local secret manager/environment.
+murasaki run "Inspect this project and report its current state."
+```
+
+`MURASAKI_CHAT_TIMEOUT_SECONDS` is optional and defaults to `120`. The adapter requires HTTPS for non-local endpoints and rejects credentials embedded in URLs. A `.env` file is only a template in this project; it is not loaded automatically. For detailed CLI/MCP setup and a safe live smoke test, see [Python runtime provider setup](docs/USER_MANUAL.md#configure-the-python-chatprovider).
+
 Useful commands:
 
 | Command | Purpose |
 | --- | --- |
+| `murasaki` or `murasaki tui` | Open the interactive terminal workspace |
+| `murasaki tui --workspace <path>` | Open the TUI for a specific project |
 | `murasaki agents` | List the available agents |
 | `murasaki run "<task>"` | Run a team workflow; requires a configured provider adapter |
 | `murasaki mcp` | Start the MCP server |
 
-The exact command options are available with `murasaki --help` and `murasaki run --help`. Python workflow settings, including task limits and parallelism, are documented in [long-run operations](docs/LONG_RUN_OPERATIONS.md).
+The TUI supports Overview, Agents, and Sessions navigation, plus `Ctrl+1`, `Ctrl+2`, and `Ctrl+3`; use `Ctrl+Q` to exit. Its task composer reports workflow progress and the final verification state. The exact command options are available with `murasaki --help` and `murasaki run --help`. Python workflow settings, including task limits and parallelism, are documented in [long-run operations](docs/LONG_RUN_OPERATIONS.md).
 
 ## How the team works
 
@@ -126,7 +146,7 @@ Murasaki is designed to work on local project files, but it is not a security sa
 
 ## Verification and known limits
 
-The latest local verification for this distribution change reported **60 tests passing** and Ruff passing. The downloadable workspace ZIP was built and its installer/conflict handling were tested locally. GitHub publication has not been verified; the current checkout has no Git remote configured. The benchmark harness self-test does not call a model and is **not** an accuracy benchmark. Murasaki does not currently claim a measured coding-accuracy percentage.
+The latest local verification reported **72 tests passing** and Ruff passing, including headless TUI navigation and a workflow run with a deterministic test provider. The Python CLI and MCP `run_coding_team` paths were also exercised against a local HTTP test endpoint, including a tool-call round trip. These tests verify runtime wiring, **not** authentication or inference against a real external model; run a separate live test with your configured provider before relying on it. The downloadable workspace ZIP was also built and its installer/conflict handling tested locally. GitHub publication has not been verified; the current checkout has no Git remote configured. The benchmark harness self-test does not call a model and is **not** an accuracy benchmark. Murasaki does not currently claim a measured coding-accuracy percentage.
 
 The recorded integration check confirmed OpenCode CLI 2.4.2 loaded the generated default-agent configuration and discovered all 34 Murasaki profiles. Other IDE integrations were not runtime-tested in that verification snapshot. Treat native profile generation and IDE runtime compatibility as separate checks.
 
