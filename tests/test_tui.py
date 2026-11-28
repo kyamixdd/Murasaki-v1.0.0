@@ -103,12 +103,15 @@ def test_tui_runs_workflow_from_task_composer(tmp_path, monkeypatch):
     asyncio.run(exercise_ui())
 
 
-def test_tui_layout_starts_at_narrow_terminal_size(tmp_path, monkeypatch):
+def test_tui_layout_starts_at_narrow_terminal_sizes(tmp_path, monkeypatch):
+    assert "@media (max-width: 84)" in MurasakiApp.CSS
+    assert "@media (max-width: 54)" in MurasakiApp.CSS
     app = build_test_app(tmp_path / "workspace", monkeypatch)
 
     async def exercise_ui():
-        async with app.run_test(size=(68, 20)):
-            assert app.current_page == "overview"
+        for size in ((68, 20), (48, 20)):
+            async with app.run_test(size=size):
+                assert app.current_page == "overview"
 
     asyncio.run(exercise_ui())
 
