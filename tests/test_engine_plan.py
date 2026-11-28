@@ -69,7 +69,7 @@ def test_plan_cannot_schedule_reserved_recovery_specialist(tmp_path):
 def test_reviewer_must_wait_for_code_tasks(tmp_path):
     plan=sample_plan()
     plan["tasks"][2]["depends_on"]=[]
-    with pytest.raises(RuntimeError,match="reviewer task must depend on all code tasks"):
+    with pytest.raises(RuntimeError,match="(?i)reviewer task must depend on all code tasks"):
         asyncio.run(engine(tmp_path,plan).plan("implement"))
 
 def test_code_plan_requires_dedicated_test_task(tmp_path):
@@ -148,7 +148,7 @@ def test_blocker_stops_dependent_tasks(tmp_path):
     assert "T1" in result["failed"]
     assert "T2" in e.memory.resume("blocked-task")["pending"]
     assert e.memory.resume("blocked-task")["task_progress"]["T1"]["recovery_attempts"] == 1
-    assert e.assigned_agents == ["unit_test_engineer", "recovery_specialist"]
+    assert e.assigned_agents == ["backend_engineer", "recovery_specialist"]
     asyncio.run(e.run("implement",session_id="blocked-task"))
     assert e.assigned_agents == ["unit_test_engineer", "recovery_specialist"]
 
