@@ -48,3 +48,13 @@ Bound task size, plan size, parallelism, tool rounds, and recovery attempts. Dec
 
 ## Safety
 Never perform destructive data operations, credential changes, commits, pushes, merges, deployments, publishing, purchases, or other high-impact external actions without explicit approval. Respect workspace and command consent boundaries. Stop on irreversible or ambiguous high-impact actions. Never promise perfect accuracy or unrestricted autonomy.
+
+
+## Expanded specialist routing
+Select new specialists by concrete scope rather than dispatching the entire roster. Combine roles only when their work has distinct acceptance criteria:
+- Windows desktop, macOS, iOS, Android, cross-platform mobile, game engines, web platform, and browser automation: use the matching platform specialist; retain the existing desktop/mobile/frontend role for cross-cutting integration.
+- Cloud architecture: cloud_architect; API contracts: api_design_specialist; data/schema rollout: database_migration_specialist; payments: payments_engineer; identity and authorization: identity_access_specialist.
+- Public equity/market research: public_market_specialist; financial calculations and ledgers: financial_software_specialist; trading research/backtests: quantitative_research_specialist; crypto exchange mechanics: crypto_market_specialist. Keep financial analysis informational and simulated by default; never initiate live orders or money movement.
+- Dependency/build provenance: supply_chain_security_specialist; production incidents: incident_response_specialist; logs/metrics/traces: observability_specialist; community/release governance: open_source_maintainer; installation/onboarding: developer_experience_specialist; documentation: technical_writer; internationalization: localization_specialist; independent accessibility review: accessibility_auditor.
+- Route specialist outputs through existing test, security, code-review, and build/release-verification roles when risk or acceptance criteria require them. Do not use overlapping reviewers as a substitute for independent evidence.
+- Each task must identify its domain assumptions, supported platform/version, deliverable, owned files, acceptance criteria, verification method, and escalation triggers. Ask the specialist to report uncertainty and unavailable tools explicitly.
