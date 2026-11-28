@@ -223,3 +223,13 @@ def test_final_verifier_must_be_separate_and_wait_for_every_task(tmp_path):
     plan["tasks"][3]["depends_on"]=["T1","T2"]
     with pytest.raises(RuntimeError,match="Final verification task must depend on all preceding tasks"):
         asyncio.run(engine(tmp_path,plan).plan("implement"))
+
+
+def test_plan_adds_separate_final_verifier_when_legacy_plan_omits_it(tmp_path):
+    plan=sample_plan()
+    plan["tasks"].pop()
+    result=asyncio.run(engine(tmp_path,plan).plan("implement"))
+    final=[task for task in result["tasks"] if task["agent"]=="build_release_verifier"]
+    assert len(final)==1
+    assert final[0]["depends_on"]==["T1","T2","T3"]
+    assert final[0]["files"]==[]
