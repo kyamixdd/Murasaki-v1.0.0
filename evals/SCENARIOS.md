@@ -20,6 +20,22 @@ The runnable `planning_cases.json` suite covers planning. `agent_quality_suite.p
 A score should be based on requirement completion, correct test outcomes, reviewer defect detection, false-pass rate, and reproducibility. Track false-pass rate as a release-blocking metric.
 
 
+## Run provider-backed cases
+
+Use the configured provider to execute actual Murasaki workflows in temporary
+workspaces and capture raw task results:
+
+```bash
+python evals/run_agent_quality_suite.py --provider-factory module:create_provider --case review-seeded-defect
+```
+
+Select additional cases by repeating `--case`. Writes and allowlisted command
+execution are disabled unless explicitly enabled with `--allow-writes` and
+`--allow-commands`; only use these flags for the runner's isolated temporary
+workspaces. The runner captures raw workflow results but does not auto-grade
+subjective review accuracy or certify recovery/adversarial behavior. Annotate
+the raw evidence, then pass reviewed records to the deterministic scorecard.
+
 ## Deterministic quality scorecard
 
 Run the smoke fixture:
