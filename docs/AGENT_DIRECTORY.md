@@ -41,7 +41,7 @@ Boss Agent: `agents/BOSS.md`. There are **58 registered specialist roles** plus 
 
 ## Platform, finance, operations, and release specialists
 
-The following 25 specialist roles were added on the production branch. The role files are the source of truth; regenerate IDE profiles with `python scripts/sync_ide_profiles.py`.
+The following 25 specialist roles were added on the production branch. The role files are the source of truth. The CLI registry loads these markdown prompts directly; no generated integration copies are required.
 
 - `windows_application_specialist` — 冬馬 · Windows Application Specialist
 - `macos_application_specialist` — 楓 · macOS Application Specialist

@@ -34,4 +34,4 @@
 - Preserve logs and artifacts for failures.
 - Stop before destructive operations, external publishing, billing, or production deployment unless explicitly approved.
 - Final release requires independent evidence for every mandatory acceptance criterion.
-- IDE-native sessions are still controlled by the host's context, limits, and tool availability. Routing instructions do not create an always-running process or guarantee unattended completion.
+- CLI runs are bounded by configured provider, tool-round, task, concurrency, and recovery limits. The CLI is not an always-running background service and does not guarantee unattended completion.
