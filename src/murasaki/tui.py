@@ -201,28 +201,64 @@ class MurasakiApp(App[None]):
         color: #808080;
     }
 
-    @media (max-width: 84) {
-        #frame { padding: 0 1; }
-        #content-grid { layout: vertical; }
-        #main-panel, #side-panel { width: 1fr; min-height: 12; }
-        #side-panel { margin-left: 0; margin-top: 1; }
-        #provider-status { display: none; }
-        #hero-title { height: auto; }
-        #hero-copy { height: auto; }
-        #run-task { width: 14; }
+    .compact #frame {
+        padding: 0 1;
     }
 
-    @media (max-width: 54) {
-        #navigation Button { min-width: 8; width: 1fr; margin-right: 0; }
-        #main-panel { padding: 1 1; }
-        #composer { height: auto; layout: vertical; }
-        #task-input { width: 1fr; }
-        #run-task { width: 1fr; margin-left: 0; margin-top: 1; }
+    .compact #content-grid {
+        layout: vertical;
+    }
+
+    .compact #main-panel, .compact #side-panel {
+        width: 1fr;
+        min-height: 12;
+    }
+
+    .compact #side-panel {
+        margin-left: 0;
+        margin-top: 1;
+    }
+
+    .compact #provider-status {
+        display: none;
+    }
+
+    .compact #hero-title, .compact #hero-copy {
+        height: auto;
+    }
+
+    .compact #run-task {
+        width: 14;
+    }
+
+    .narrow #navigation Button {
+        min-width: 8;
+        width: 1fr;
+        margin-right: 0;
+    }
+
+    .narrow #main-panel {
+        padding: 1 1;
+    }
+
+    .narrow #composer {
+        height: auto;
+        layout: vertical;
+    }
+
+    .narrow #task-input, .narrow #run-task {
+        width: 1fr;
+    }
+
+    .narrow #run-task {
+        margin-left: 0;
+        margin-top: 1;
     }
 
     """
 
     def __init__(self, engine: AgentEngine, registry: AgentRegistry) -> None:
+        self._terminal_width = 80
         super().__init__()
         self.engine = engine
         self.registry = registry
@@ -230,6 +266,15 @@ class MurasakiApp(App[None]):
         self.current_page = "overview"
         self.last_result: dict | None = None
         self.workflow_active = False
+
+    def on_resize(self, event) -> None:
+        """Apply responsive layout classes using Textual's supported CSS selectors."""
+        width = event.size.width
+        self.screen.remove_class("compact", "narrow")
+        if width <= 84:
+            self.screen.add_class("compact")
+        if width <= 54:
+            self.screen.add_class("narrow")
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=False)
