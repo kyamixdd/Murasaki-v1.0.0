@@ -209,3 +209,17 @@ def test_blocker_does_not_stop_independent_ready_work(tmp_path):
     assert "T_CONTINUE" in result["completed"]
     assert "T_DEPENDENT" in e.memory.resume("independent-after-blocker")["pending"]
     assert ("T_DEPENDENT","code_reviewer") not in e.assigned_tasks
+
+
+def test_testing_task_must_wait_for_implementation(tmp_path):
+    plan=sample_plan()
+    plan["tasks"][1]["depends_on"]=[]
+    with pytest.raises(RuntimeError,match="Testing task must depend on all implementation tasks"):
+        asyncio.run(engine(tmp_path,plan).plan("implement"))
+
+
+def test_final_verifier_must_be_separate_and_wait_for_every_task(tmp_path):
+    plan=sample_plan()
+    plan["tasks"][3]["depends_on"]=["T1","T2"]
+    with pytest.raises(RuntimeError,match="Final verification task must depend on all preceding tasks"):
+        asyncio.run(engine(tmp_path,plan).plan("implement"))
