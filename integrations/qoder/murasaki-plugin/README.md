@@ -2,7 +2,7 @@
 
 # Murasaki for Qoder CLI
 
-This is an installable Qoder CLI plugin containing the Murasaki Boss, 33 specialist subagents, the `murasaki-workflow` Skill, and an MCP server declaration.
+This is an installable Qoder CLI plugin containing the Murasaki Boss, 58 specialist subagents, the `murasaki-workflow` Skill, and an MCP server declaration.
 
 > Project version: 1.0.0 · Updated: 2026-11-28
 
