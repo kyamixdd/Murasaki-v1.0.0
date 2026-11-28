@@ -34,6 +34,7 @@ def _build_parser() -> argparse.ArgumentParser:
     show = agent_commands.add_parser("show", help="Show a specialist's full role prompt")
     show.add_argument("agent_id", help="Specialist ID")
 
+    commands.add_parser("tui", help="Open the reference-inspired terminal interface")
     commands.add_parser("mcp", help="Start the optional MCP server")
     return parser
 
@@ -45,8 +46,9 @@ def main() -> int:
     parser = _build_parser()
     args = parser.parse_args()
 
-    if args.command is None:
-        parser.print_help()
+    if args.command is None or args.command == "tui":
+        from .tui import main as launch_tui
+        launch_tui()
         return 0
 
     if args.command == "mcp":
