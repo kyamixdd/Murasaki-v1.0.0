@@ -1,22 +1,27 @@
 # Murasaki — CLI AI Engineering Team
 
-**Murasaki is a command-line AI software engineering team powered by a Boss agent and 58 specialist agents.** It plans, delegates, implements, tests, reviews, and tracks long-running software work in your project workspace.
+Murasaki is a local-first, CLI-based AI software engineering team. A Boss agent coordinates **58 specialist roles** to inspect, plan, implement, test, review, and verify work in a selected project workspace.
 
-Murasaki is CLI-only: no native IDE agent profiles, IDE plugins, or generated editor configurations. Its terminal interface (TUI) is the primary command-center experience, while the specialist prompts remain the core of the engineering team.
+The primary interface is a terminal command center (TUI) built with Textual. Direct CLI commands and an optional MCP server are also available. Native IDE agent profiles, editor plugins, and generated IDE configurations are not part of the current architecture.
 
-## What it does
+## Current capabilities
 
-- **Boss-led orchestration:** Murasaki Boss owns task scope, requirement tracking, specialist selection, task dependencies, recovery, and final status.
-- **58 focused specialists:** backend, frontend, mobile, desktop, AI/ML, security, QA, release, data, research, and domain specialists.
-- **Reference-inspired TUI:** warm ivory typography, pixel-industrial glyphs, a compact two-column system index, and a minimal operations console.
-- **Implementation workflow:** inspect a project, plan bounded tasks, dispatch specialists, apply scoped workspace changes, run checks, review, and report evidence.
-- **Provider-neutral:** configure a compatible model endpoint or a custom provider adapter. Credentials remain in environment variables.
-- **Persistent sessions:** resume a workflow using its session ID and saved checkpoint.
-- **Optional MCP server:** expose the same runtime to MCP-compatible clients.
+- Boss-led orchestration and 58 canonical specialist prompts.
+- Interactive monochrome terminal interface with task entry, specialist directory, search/filter, category views, and diagnostics.
+- Direct task execution and resumable workflow sessions.
+- Provider-neutral configuration, including an OpenAI Chat Completions-compatible adapter.
+- Workspace inspection and consent-gated file writes with backups and rollback support.
+- Separately consent-gated command execution and optional desktop GUI automation.
+- Optional MCP server exposing the same runtime.
+- Bounded task concurrency, tool rounds, and recovery handoffs.
 
-## Install
+The specialist prompts and operational skills under `agents/` are the source of truth. They are not IDE-generated copies.
 
-Python 3.11 or newer is required.
+## Requirements and installation
+
+- Python 3.11+
+- A configured model provider for model-backed workflows
+- Textual is installed as a runtime dependency for the TUI
 
 From a source checkout:
 
@@ -24,119 +29,111 @@ From a source checkout:
 python -m pip install -e ".[dev]"
 ```
 
-For a built wheel, install the wheel file directly:
+Optional desktop automation dependencies:
 
 ```bash
-python -m pip install dist/murasaki_coding_team-1.0.0-py3-none-any.whl
+python -m pip install -e ".[desktop]"
 ```
 
-The Textual dependency provides the interactive terminal interface. A package-index release is not implied until one is published.
+## Launch Murasaki
 
-## Quick start
-
-Launch the terminal command center:
+Start the TUI:
 
 ```bash
 murasaki
-# or
+# equivalent
 murasaki tui
-# or
+# standalone entry point
 murasaki-tui
 ```
 
-Inside the TUI, use arrow keys to navigate, Enter to open a system, R to focus task input, A to open the specialist index, and Q or Esc to exit. Enter a task in the prompt at the bottom to start a Boss-led workflow.
-
-Run a task directly without opening the interface:
+Run a task directly:
 
 ```bash
 murasaki run "Inspect this project, fix the failing tests, and verify the result"
 ```
 
-List all registered specialists:
-
-```bash
-murasaki agents list
-```
-
-Inspect a specialist's complete instructions:
-
-```bash
-murasaki agents show backend_engineer
-```
-
-Choose a workspace and concurrency limit:
+Select a workspace and concurrency:
 
 ```bash
 murasaki run "Implement the feature and test it" --workspace ./my-project --parallel 4
 ```
 
-Resume a saved workflow:
+Resume a workflow:
 
 ```bash
-murasaki run "Continue from the previous checkpoint" --session-id <session-id>
+murasaki run "Continue the previous task" --session-id <session-id>
 ```
+
+List or inspect specialists:
+
+```bash
+murasaki agents list
+murasaki agents show backend_engineer
+```
+
+Start the optional MCP server:
+
+```bash
+murasaki mcp
+```
+
+See [the TUI guide](docs/TUI_GUIDE.md) and [the user manual](docs/USER_MANUAL.md) for complete usage details.
 
 ## Provider configuration
 
-The CLI runtime does not inherit a model from an IDE. Set a provider adapter explicitly. The built-in adapter supports OpenAI Chat Completions-compatible endpoints with tool calling:
+The built-in adapter supports OpenAI Chat Completions-compatible endpoints with tool calling. Configure it in the environment used to launch Murasaki:
 
 ```powershell
 $env:MURASAKI_PROVIDER_FACTORY = "murasaki.providers.openai_compatible:create_provider"
 $env:MURASAKI_CHAT_BASE_URL = "https://your-provider.example/v1"
 $env:MURASAKI_CHAT_MODEL = "your-tool-capable-model"
 $env:MURASAKI_CHAT_API_KEY = "your-secret-key"
-murasaki run "Review this repository and make the requested changes"
+murasaki
 ```
 
-For a local compatible server, use its local base URL and model name. Do not commit credentials. The API key is read from the environment and is not printed or saved by Murasaki.
+For a local compatible server, use its local endpoint and model identifier. Do not commit credentials. Murasaki does not automatically load a project `.env` file.
 
-## Workspace write safety
+## Permissions and safety
 
-Workspace writes are disabled by default. Enable writes only after reviewing [SECURITY.md](SECURITY.md) and [write safety](docs/WRITE_SAFETY.md), then configure both the project setting and the explicit local consent required by the runtime. Command execution and optional desktop automation have separate consent gates.
+Workspace writes are disabled by default. Enabling them requires both the project configuration and explicit process-level consent. Command execution and desktop automation use separate opt-in controls. These controls are not an operating-system sandbox.
 
-Murasaki is not a sandbox. Review changes and run it only in a workspace you are authorized to modify.
+Review [SECURITY.md](SECURITY.md), [write safety](docs/WRITE_SAFETY.md), and [desktop testing](docs/DESKTOP_TESTING.md) before enabling permissions. Use a disposable worktree, test account, or VM for higher-risk work.
 
 ## Project layout
 
 ```text
 Murasaki/
-├── agents/                 # Canonical Boss, specialist prompts, and operational skills
-├── config/                 # CLI runtime configuration
+├── agents/                 # Boss, 58 specialist prompts, skills, constitution
+├── config/                 # Team and workflow configuration
+├── docs/                   # User, architecture, safety, and verification docs
+├── evals/                  # Agent quality and planning evaluations
 ├── src/murasaki/
-│   ├── cli.py              # Command-line entry point
-│   ├── tui.py              # Interactive terminal command center
+│   ├── cli.py              # CLI entry point
+│   ├── tui.py              # Textual terminal command center
 │   ├── engine.py           # Multi-agent workflow engine
 │   ├── registry.py         # Specialist discovery
 │   ├── provider.py         # Provider interface
-│   ├── providers/           # Provider adapters
+│   ├── providers/          # Provider adapters
 │   ├── workspace.py        # Scoped project operations
 │   ├── memory.py           # Sessions and checkpoints
 │   └── server.py           # Optional MCP adapter
-├── evals/                  # Agent quality and planning evaluations
-├── tests/                  # Runtime regression tests
-└── docs/                   # CLI, workflow, safety, and architecture docs
+└── tests/                  # Runtime regression and TUI tests
 ```
-
-The `agents/` directory is the single source of truth for the specialist team. The CLI loads those prompts directly; there are no IDE-specific copies to synchronize.
-
-## Optional MCP
-
-Start the MCP server from the same environment:
-
-```bash
-murasaki mcp
-```
-
-It exposes the workflow, agent directory, and workspace inspection tools. Model-backed tasks still require the provider configuration above.
 
 ## Documentation
 
+- [Documentation index](docs/INDEX.md)
+- [TUI guide](docs/TUI_GUIDE.md)
 - [CLI user manual](docs/USER_MANUAL.md)
+- [Agent directory](docs/AGENT_DIRECTORY.md)
 - [Team architecture](docs/TEAM_ARCHITECTURE.md)
 - [Workflow](docs/WORKFLOW.md)
 - [Long-run operations](docs/LONG_RUN_OPERATIONS.md)
 - [Write safety](docs/WRITE_SAFETY.md)
-- [Security boundaries](SECURITY.md)
-- [Agent directory](docs/AGENT_DIRECTORY.md)
+- [Desktop testing](docs/DESKTOP_TESTING.md)
+- [Verification protocol](docs/VERIFICATION_PROTOCOL.md)
+- [Quality scorecard](docs/QUALITY_SCORECARD.md)
+- [Security policy](SECURITY.md)
 
-Murasaki is an open-source engineering assistant. It does not silently run in the background or guarantee that a task is complete merely because an agent reports success. Verification results and limitations are reported explicitly.
+Murasaki reports evidence and limitations; an agent's completion message alone is not proof that a task is correct or release-ready. A human remains responsible for approving consequential external actions and releases.
