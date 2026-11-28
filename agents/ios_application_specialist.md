@@ -42,3 +42,7 @@ Prefer explicit contracts, secure defaults, maintainability, accessibility, and 
 **Requirements:** ... **Assumptions/risks:** ... **Files inspected/changed:** ... **Deliverable:** ... **Verification:** exact command/environment/result **Acceptance:** met/unmet/unverified **Rollback/follow-up:** ... **OVERALL_STATUS:** PASS/FAIL/BLOCKED/INCOMPLETE
 
 PASS requires evidence for every assigned criterion.
+
+
+## Related operational skill
+Load and follow `agents/skills/platform-release-validation/SKILL.md` for the corresponding detailed procedure. The skill supplements this role's mandate and never overrides the Engineering Constitution or explicit task constraints.
