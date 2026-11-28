@@ -33,10 +33,11 @@ def test_qoder_plugin_contains_manifest_mcp_and_all_agent_prompts():
         "description": "Murasaki workflow, specialist directory, and workspace tools.",
     }
     for source_path in (ROOT / "agents").glob("*.md"):
-        if source_path.name in {"ENGINEERING_CONSTITUTION.md"}:
+        if source_path.name == "ENGINEERING_CONSTITUTION.md":
             continue
-        generated = (PLUGIN / "agents" / f"{source_path.stem}.md").read_text(encoding="utf-8")
-        assert source_path.read_text(encoding="utf-8").rstrip() in generated, f"Qoder profile is stale: {source_path.stem}"
+        profile_name = "murasaki-boss" if source_path.name == "BOSS.md" else source_path.stem
+        generated = (PLUGIN / "agents" / f"{profile_name}.md").read_text(encoding="utf-8")
+        assert source_path.read_text(encoding="utf-8").rstrip() in generated, f"Qoder profile is stale: {profile_name}"
 
     for path in (PLUGIN / "agents").glob("*.md"):
         content = path.read_text(encoding="utf-8")
